@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf5f3">
+<title>Épi'Sim — Simuler pour mieux comprendre</title>
+<style>
+:root{--ink:#183b42;--muted:#60777b;--teal:#167f78;--teal2:#dff2ee;--bg:#f5f9f8;--card:#fff;--line:#dce9e6;--gold:#f3c96b;--shadow:0 12px 32px rgba(28,72,72,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer}.shell{max-width:1180px;margin:auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:1.28rem;letter-spacing:-.04em}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--teal);color:white;display:grid;place-items:center;font-size:22px}
+.navright{display:flex;align-items:center;gap:10px}.navlink{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:12px}
+.navlink:hover{background:var(--bg);color:var(--ink)}
+main{padding:34px 0 70px}
+.hero{background:linear-gradient(115deg,#e4f4f0,#f6f7ee);border:1px solid #d6eae4;border-radius:28px;padding:38px;display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center;overflow:hidden}
+.eyebrow{color:var(--teal);font-weight:800;text-transform:uppercase;letter-spacing:.11em;font-size:.75rem}
+h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.03;letter-spacing:-.055em;margin:12px 0 16px}
+h2{font-size:1.55rem;letter-spacing:-.035em;margin:0 0 8px}h3{margin:0 0 7px;font-size:1.1rem}
+p{margin:0 0 14px;color:var(--muted)}
+.heroart{min-height:220px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#fff 0 22%,transparent 23%),linear-gradient(145deg,#bfe3d9,#e7f2ce);display:grid;place-items:center;font-size:7rem}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:99px;background:#fff;padding:7px 12px;font-size:.8rem;color:var(--teal);font-weight:750;border:1px solid var(--line)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:750;background:var(--teal);color:#fff;box-shadow:0 5px 12px rgba(22,127,120,.16)}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--teal);border:1px solid var(--line);box-shadow:none}.btn.ghost{background:transparent;color:var(--muted);box-shadow:none}
+.section{margin-top:34px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.audience{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.audcard,.scenario,.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.audcard{display:flex;gap:16px;align-items:center;text-align:left;width:100%;color:inherit}
+.audicon{width:64px;height:64px;border-radius:18px;background:var(--teal2);display:grid;place-items:center;font-size:2rem;flex:none}
+.audcard.active{outline:2px solid var(--teal);background:#f7fffc}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scenario{display:flex;flex-direction:column;min-height:215px;box-shadow:none}
+.scenario .symbol{font-size:1.7rem;margin-bottom:12px}.scenario p{font-size:.92rem;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.tag{font-size:.75rem;background:#edf5f3;color:#426b69;border-radius:99px;padding:5px 9px;font-weight:700}
+.notice{border-radius:16px;padding:15px 17px;background:#fff8e7;border:1px solid #f1dfb3;color:#6b5420;font-size:.9rem}
+.footer{margin-top:32px;padding:20px 0;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.hidden{display:none!important}
+.simtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.progress{height:8px;background:#e8efed;border-radius:99px;overflow:hidden;margin:12px 0 22px}.progress span{display:block;height:100%;background:var(--teal);width:25%;transition:width .25s}
+.simlayout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:18px}
+.patient{background:#f0f7f5;border-radius:17px;padding:18px;margin:16px 0}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin:9px 0;color:var(--ink)}
+.choice:hover{border-color:var(--teal);background:#f8fffc}.choice.selected{border:2px solid var(--teal);background:#f1fbf8}
+.feedback{border-radius:15px;padding:16px;margin-top:15px;background:#eff8f5;border:1px solid #cfe7df}
+.feedback.warn{background:#fff8e7;border-color:#f1dfb3}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi div{background:#f7faf9;border:1px solid var(--line);padding:13px;border-radius:14px}.kpi b{display:block;font-size:1.3rem}
+.small{font-size:.82rem;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.badge{font-size:.75rem;font-weight:800;background:#fff2cf;color:#80611b;border-radius:99px;padding:6px 10px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:26px}.heroart{min-height:140px;font-size:4rem}.grid{grid-template-columns:1fr 1fr}.simlayout{grid-template-columns:1fr}.navlink{display:none}}
+@media(max-width:560px){.shell{padding:0 15px}.nav{height:65px}.grid,.audience{grid-template-columns:1fr}main{padding-top:20px}.hero{border-radius:21px}.heroart{display:none}.sectionhead{align-items:start;flex-direction:column}.audcard{padding:17px}.scenario{min-height:unset}}
+</style>
+</head>
+<body>
+<header><div class="shell nav">
+  <div class="brand"><div class="logo">✚</div><span>Épi'Sim</span></div>
+  <div class="navright"><button class="navlink" onclick="goHome()">Accueil</button><button class="navlink" onclick="showNotice()">À propos</button><span class="pill">✦ Apprendre en simulant</span></div>
+</div></header>
+<main class="shell">
+<section id="home">
+  <div class="hero">
+    <div><div class="eyebrow">La simulation pédiatrique accessible à tous</div>
+      <h1>Comprendre les crises.<br><span style="color:var(--teal)">Savoir réagir.</span></h1>
+      <p>Des scénarios interactifs pour apprendre à reconnaître les situations liées à l'épilepsie de l'enfant, à son rythme.</p>
+      <div class="meta"><span class="pill">✓ Gratuit au lancement</span><span class="pill">⌘ PC, tablette & mobile</span></div>
+      <button class="btn" onclick="document.getElementById('spaces').scrollIntoView({behavior:'smooth'})">Commencer à explorer →</button>
+    </div><div class="heroart" aria-hidden="true">🧠</div>
+  </div>
+  <section class="section" id="spaces">
+    <div class="sectionhead"><div><div class="eyebrow">Choisissez votre parcours</div><h2>Bienvenue sur Épi'Sim</h2><p>Un contenu adapté à votre rôle et à vos besoins.</p></div></div>
+    <div class="audience">
+      <button class="audcard active" id="familyBtn" onclick="setAudience('family')"><div class="audicon">👨‍👩‍👧</div><div><h3>Je suis parent ou proche</h3><p style="margin:0">Observer, protéger, savoir quand demander de l'aide.</p></div></button>
+      <button class="audcard" id="proBtn" onclick="setAudience('pro')"><div class="audicon">🩺</div><div><h3>Je suis professionnel</h3><p style="margin:0">Raisonnement clinique, surveillance et prise en charge.</p></div></button>
+    </div>
+  </section>
+  <section class="section">
+    <div class="sectionhead"><div><div class="eyebrow">Bibliothèque de scénarios</div><h2 id="catalogTitle">Parcours familles</h2><p id="catalogDesc">Des situations du quotidien pour mieux comprendre et réagir.</p></div><span class="pill">Niveaux progressifs</span></div>
+    <div class="grid" id="catalog"></div>
+  </section>
+  <div class="section notice"><b>Important :</b> Épi'Sim est un projet de formation et de sensibilisation. Il ne pose pas de diagnostic, ne remplace pas un avis médical et ne doit pas être utilisé pour guider une urgence réelle. Les scénarios cliniques et conduites à tenir devront être relus et validés par des professionnels compétents avant publication.</div>
+</section>
+<section id="simulation" class="hidden">
+  <div class="simtop"><button class="btn secondary" onclick="goHome()">← Retour aux scénarios</button><span class="pill" id="simAudience">Parcours famille</span></div>
+  <div class="panel">
+    <div class="eyebrow">Simulation pédagogique · Scénario de démonstration</div>
+    <h2 id="simTitle">Une pause inattendue en classe</h2>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="simlayout">
+      <div>
+        <div class="patient"><b id="patientTitle">Lina, 7 ans</b><p id="patientText" style="margin:6px 0 0">Son enseignante remarque plusieurs épisodes brefs où Lina cesse de répondre et fixe devant elle.</p></div>
+        <h3 id="question">Que remarquez-vous en premier ?</h3>
+        <div id="choices"></div>
+        <div id="feedback" class="hidden"></div>
+        <div class="actions"><button id="validateBtn" class="btn" onclick="validateChoice()">Valider ma réponse</button><button id="nextBtn" class="btn secondary hidden" onclick="nextStep()">Continuer →</button></div>
+      </div>
+      <aside>
+        <div class="panel" style="box-shadow:none;background:#fbfdfc">
+          <h3>Fiche du scénario</h3><p class="small" id="sideDesc">Observer un épisode bref de rupture de contact et transmettre des informations utiles.</p>
+          <div class="kpi"><div><span class="small">Âge</span><b id="ageKpi">7 ans</b></div><div><span class="small">Niveau</span><b id="levelKpi">Débutant</b></div></div>
+          <div style="margin-top:15px"><span class="badge">+100 XP à la fin</span></div>
+        </div>
+        <p class="small" style="margin-top:14px">Les constantes et évolutions affichées dans les simulations professionnelles seront des données fictives conçues à des fins pédagogiques.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+<section id="completion" class="hidden">
+ <div class="panel" style="text-align:center;padding:38px">
+  <div style="font-size:3rem">🌟</div><div class="eyebrow">Simulation terminée</div><h2>Bravo pour votre participation !</h2>
+  <p>Vous avez terminé ce scénario de démonstration. Prenez le temps de relire les points clés et de consulter les ressources validées par l'équipe scientifique.</p>
+  <div class="pill" style="margin:8px auto 20px">+100 XP fictifs · Badge « Observateur attentif »</div><br>
+  <button class="btn" onclick="goHome()">Revenir à l'accueil</button>
+ </div>
+</section>
+<div class="footer">Épi'Sim · Prototype de conception · Projet éducatif non validé médicalement à ce stade.</div>
+</main>
+<script>
+const data={
+ family:[
+  {id:'absence',icon:'👀',title:'Une pause inattendue en classe',desc:'Découvrir les signes possibles d’une crise d’absence.',level:'Débutant',xp:100,age:'7 ans'},
+  {id:'first',icon:'🛡️',title:'Première crise convulsive',desc:'Apprendre les principes de protection et d’observation.',level:'Débutant',xp:100,age:'4 ans'},
+  {id:'school',icon:'🎒',title:'Des épisodes répétés à l’école',desc:'Noter les observations et échanger avec les soignants.',level:'Intermédiaire',xp:150,age:'8 ans'}
+ ],
+ pro:[
+  {id:'absence',icon:'🧠',title:'Suspicion de crises d’absence',desc:'Décrire les épisodes, envisager les diagnostics différentiels et organiser l’évaluation.',level:'Débutant',xp:150,age:'7 ans'},
+  {id:'tonic',icon:'🩺',title:'Crise tonico-clonique',desc:'Évaluation initiale et surveillance dans un cadre simulé.',level:'Intermédiaire',xp:200,age:'6 ans'},
+  {id:'status',icon:'⏱️',title:'Crise prolongée / urgence',desc:'Scénario professionnel à développer après validation des protocoles.',level:'Avancé',xp:300,age:'5 ans'}
+ ]
+};
+let audience='family',current=null,step=0,selected=-1,answered=false;
+const absenceSteps=[
+ {q:'Que remarquez-vous en premier ?',opts:['Une courte interruption de l’activité avec regard fixe et absence de réponse','Une longue période de sommeil','Une chute avec secousses généralisées','Un épisode de colère'],correct:0,why:'Une absence typique peut se manifester par une rupture de contact brève et brusque, parfois avec de petits automatismes. L’observation seule ne suffit toutefois pas à poser un diagnostic.'},
+ {q:'Que serait-il utile de noter ?',opts:['L’heure, la durée approximative, ce que l’enfant faisait et la façon dont l’épisode se termine','Uniquement si l’enfant a pleuré','Seulement son humeur le soir','Rien : ces épisodes sont toujours anodins'],correct:0,why:'Des observations précises (début, durée estimée, fréquence, réponse à la voix, récupération et contexte) aident le professionnel de santé. Une vidéo peut parfois être utile si elle est réalisée sans retarder la sécurité ni porter atteinte à la vie privée.'},
+ {q:'Quelle est la bonne suite pour la famille ?',opts:['En parler à un professionnel de santé afin d’organiser une évaluation','Conclure soi-même à une épilepsie','Commencer un médicament sans avis médical','Ignorer systématiquement les épisodes'],correct:0,why:'Des épisodes répétés de rupture de contact nécessitent une évaluation médicale. Plusieurs causes sont possibles ; le diagnostic repose sur l’histoire clinique et les examens indiqués par le médecin.'}
+];
+const genericSteps=[
+ {q:'Quelle est la priorité ?',opts:['Assurer la sécurité de l’enfant et observer la situation','Entraver ses mouvements','Introduire un objet dans sa bouche','Le laisser seul'],correct:0,why:'La sécurité, l’observation et le recours à une aide adaptée sont essentiels. Ne jamais entraver les mouvements ni mettre quoi que ce soit dans la bouche.'},
+ {q:'Quelle information est utile ?',opts:['La durée et la description de l’épisode','La couleur de ses vêtements uniquement','Aucune information','Uniquement son repas'],correct:0,why:'Noter le début, la durée, les signes observés et la récupération peut aider l’équipe soignante.'}
+];
+function setAudience(a){audience=a;document.getElementById('familyBtn').classList.toggle('active',a==='family');document.getElementById('proBtn').classList.toggle('active',a==='pro');document.getElementById('catalogTitle').textContent=a==='family'?'Parcours familles':'Parcours professionnels';document.getElementById('catalogDesc').textContent=a==='family'?'Des situations du quotidien pour mieux comprendre et réagir.':'Des scénarios pour travailler l’observation et le raisonnement clinique.';renderCatalog()}
+function renderCatalog(){const root=document.getElementById('catalog');root.innerHTML='';data[audience].forEach(s=>{const el=document.createElement('article');el.className='scenario';el.innerHTML=`<div class="symbol">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div class="meta"><span class="tag">${s.level}</span><span class="tag">${s.xp} XP</span></div><button class="btn secondary">Lancer le scénario →</button>`;el.querySelector('button').onclick=()=>startScenario(s);root.appendChild(el)})}
+function startScenario(s){current=s;step=0;selected=-1;answered=false;document.getElementById('home').classList.add('hidden');document.getElementById('completion').classList.add('hidden');document.getElementById('simulation').classList.remove('hidden');document.getElementById('simAudience').textContent=audience==='family'?'Parcours famille':'Parcours professionnel';document.getElementById('simTitle').textContent=s.title;document.getElementById('patientTitle').textContent=audience==='family'?'Lina, '+s.age:'Cas clinique fictif · enfant de '+s.age;document.getElementById('patientText').textContent=s.id==='absence'?'L’enseignante remarque plusieurs épisodes brefs où l’enfant interrompt son activité, fixe devant lui et ne répond pas pendant quelques secondes, puis reprend ce qu’il faisait.':'Un enfant présente un épisode pouvant évoquer une crise. Vous êtes invité à observer la situation et à réfléchir aux premières priorités.';document.getElementById('sideDesc').textContent=s.desc;document.getElementById('ageKpi').textContent=s.age;document.getElementById('levelKpi').textContent=s.level;renderStep();window.scrollTo({top:0,behavior:'smooth'})}
+function steps(){return current.id==='absence'?absenceSteps:genericSteps}
+function renderStep(){const st=steps()[step];selected=-1;answered=false;document.getElementById('question').textContent=st.q;document.getElementById('choices').innerHTML='';st.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(answered)return;selected=i;document.querySelectorAll('.choice').forEach((x,j)=>x.classList.toggle('selected',j===i))};document.getElementById('choices').appendChild(b)});document.getElementById('feedback').className='hidden';document.getElementById('validateBtn').classList.remove('hidden');document.getElementById('nextBtn').classList.add('hidden');document.getElementById('progressBar').style.width=((step+1)/steps().length*100)+'%'}
+function validateChoice(){if(selected<0){alert('Choisissez une réponse pour continuer.');return}answered=true;const st=steps()[step],ok=selected===st.correct;const fb=document.getElementById('feedback');fb.className='feedback'+(ok?'':' warn');fb.innerHTML='<b>'+(ok?'Bonne réponse !':'À revoir')+'</b><p style="margin:6px 0 0;color:inherit">'+st.why+'</p>';document.getElementById('validateBtn').classList.add('hidden');document.getElementById('nextBtn').classList.remove('hidden');document.querySelectorAll('.choice').forEach((b,i)=>{if(i===st.correct)b.style.borderColor='var(--teal)';if(i===selected&&!ok)b.style.borderColor='#d5a33e'})}
+function nextStep(){if(step<steps().length-1){step++;renderStep()}else{document.getElementById('simulation').classList.add('hidden');document.getElementById('completion').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}}
+function goHome(){document.getElementById('simulation').classList.add('hidden');document.getElementById('completion').classList.add('hidden');document.getElementById('home').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function showNotice(){alert('Épi\\'Sim est un prototype pédagogique. Les scénarios cliniques nécessitent une validation médicale avant diffusion.')}
+setAudience('family');
+</script>
+</body></html>
