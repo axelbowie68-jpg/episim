@@ -29,3 +29,10 @@ Le projet peut être déployé sur un hébergeur compatible avec Vite (par exemp
 
 ## Important — validation médicale
 Il s'agit d'un prototype technique et pédagogique. Les scénarios, réponses et explications ne constituent ni un protocole clinique ni un conseil médical. Avant toute diffusion, chaque contenu doit être revu, daté et validé par des professionnels compétents, notamment en neurologie pédiatrique et en médecine d'urgence. Les parcours famille et professionnel doivent rester distincts. Aucun dossier patient réel ni donnée de santé identifiable ne doit être saisi dans cette version.
+
+## V2 — moniteur pédagogique
+- Chronomètre de 60 secondes avec démarrage, pause, reprise et réinitialisation.
+- Moniteur visuel FC / FR / SpO₂ / état observé.
+- Séquence illustrative d'absence avec rupture de contact brève et constantes affichées stables.
+- Marquage de l'observation par l'apprenant.
+- Toutes les valeurs sont fictives et ne constituent pas des références cliniques.

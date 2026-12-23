@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, Award, BookOpen, CheckCircle2, HeartPulse, Menu, ShieldCheck, Sparkles, Stethoscope, Users, X } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Activity, ArrowLeft, ArrowRight, Award, BookOpen, CheckCircle2, HeartPulse, Menu, ShieldCheck, Sparkles, Stethoscope, Users, X, Play, Pause, RotateCcw, Timer } from "lucide-react";
 
 const catalog = {
   family: [
@@ -71,6 +71,25 @@ function App() {
   const [xp, setXp] = useState(() => Number(localStorage.getItem("episim-xp") || 0));
   const [completed, setCompleted] = useState(() => Number(localStorage.getItem("episim-completed") || 0));
   const [menuOpen, setMenuOpen] = useState(false);
+  const [simRunning, setSimRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [observed, setObserved] = useState(false);
+
+  useEffect(() => {
+    if (!simRunning || page !== "simulation") return;
+    const timer = window.setInterval(() => setElapsed(value => Math.min(value + 1, 60)), 1000);
+    return () => window.clearInterval(timer);
+  }, [simRunning, page]);
+
+  useEffect(() => {
+    if (elapsed >= 60) setSimRunning(false);
+  }, [elapsed]);
+
+  const seizureActive = scenario?.id === "absence" && elapsed >= 12 && elapsed < 20;
+  const vitals = scenario?.id === "absence"
+    ? { hr: elapsed >= 12 && elapsed < 20 ? 92 : 92, rr: 20, spo2: 99, state: seizureActive ? "Rupture de contact" : elapsed >= 20 ? "Contact retrouvé" : "Éveillée, en contact" }
+    : { hr: 96, rr: 22, spo2: 98, state: elapsed > 0 ? "Observation en cours" : "En attente du démarrage" };
+
 
   const scenarios = catalog[audience];
   const steps = useMemo(() => {
@@ -84,9 +103,9 @@ function App() {
     setMenuOpen(false);
   }
   function launch(item) {
-    setScenario(item); setStep(0); setChoice(null); setValidated(false); setPage("simulation"); window.scrollTo(0,0);
+    setScenario(item); setStep(0); setChoice(null); setValidated(false); setElapsed(0); setSimRunning(false); setObserved(false); setPage("simulation"); window.scrollTo(0,0);
   }
-  function backHome() { setPage("home"); setScenario(null); window.scrollTo(0,0); }
+  function backHome() { setSimRunning(false); setPage("home"); setScenario(null); window.scrollTo(0,0); }
   function validate() { if (choice === null) return; setValidated(true); }
   function next() {
     if (step < steps.length - 1) { setStep(step + 1); setChoice(null); setValidated(false); }
@@ -97,7 +116,7 @@ function App() {
       setXp(nextXp); setCompleted(nextCompleted);
       localStorage.setItem("episim-xp", String(nextXp));
       localStorage.setItem("episim-completed", String(nextCompleted));
-      setPage("complete"); window.scrollTo(0,0);
+      setSimRunning(false); setPage("complete"); window.scrollTo(0,0);
     }
   }
 
@@ -140,13 +159,25 @@ function App() {
       </section>
 
       <section className="progress-panel"><div className="progress-icon"><Award size={25}/></div><div className="progress-copy"><b>Votre progression</b><span>Chaque simulation terminée vous permet de gagner de l’expérience.</span></div><div className="progress-total"><b>{xp} XP</b><small>{completed} simulation(s) terminée(s)</small></div></section>
-      <section className="disclaimer" id="about"><ShieldCheck size={21}/><div><b>Un outil pédagogique, pas un outil de diagnostic</b><p>Épi'Sim ne remplace pas un avis médical ni les consignes des professionnels de santé. Les scénarios cliniques et les conduites à tenir devront être relus et validés par des spécialistes avant toute diffusion au public.</p></div></section>
+      <section className="disclaimer" id="about"><ShieldCheck size={21}/><div><b>Un outil pédagogique, pas un outil de diagnostic</b><p>Épi'Sim ne remplace pas un avis médical ni les consignes des professionnels de santé. Les constantes et événements du moniteur sont entièrement fictifs et ne reproduisent pas une évolution clinique validée. Les scénarios devront être relus et validés par des spécialistes avant toute diffusion.</p></div></section>
     </main>}
 
     {page === "simulation" && scenario && <main className="container sim-page">
       <button className="back-button" onClick={backHome}><ArrowLeft size={17}/> Retour aux simulations</button>
       <div className="sim-header"><div><div className="eyebrow">SIMULATION PÉDAGOGIQUE · CAS FICTIF</div><h1 className="sim-title">{scenario.title}</h1><p>{audience === "family" ? "Parcours famille" : "Parcours professionnel"} · Étape {step+1} sur {steps.length}</p></div><span className="level">{scenario.level}</span></div>
       <div className="step-track"><span style={{width:`${((step+1)/steps.length)*100}%`}}/></div>
+      <section className="monitor-panel card">
+        <div className="monitor-heading"><div><div className="eyebrow">MONITEUR DE SIMULATION</div><h2>Surveillance en temps réel</h2><p>Valeurs fictives destinées à illustrer l'interface, non utilisables comme références cliniques.</p></div><div className="timer"><Timer size={18}/><strong>00:{String(elapsed).padStart(2,"0")}</strong><small>/ 01:00</small></div></div>
+        <div className="vitals-grid">
+          <div className="vital-tile"><span>FC</span><strong>{vitals.hr}</strong><small>batt/min</small><div className="vital-bar"><i style={{width:"54%"}}/></div></div>
+          <div className="vital-tile"><span>FR</span><strong>{vitals.rr}</strong><small>mouv/min</small><div className="vital-bar"><i style={{width:"48%"}}/></div></div>
+          <div className="vital-tile"><span>SpO₂</span><strong>{vitals.spo2}<sup>%</sup></strong><small>saturation simulée</small><div className="vital-bar"><i style={{width:"99%"}}/></div></div>
+          <div className={`vital-tile consciousness ${seizureActive ? "alert" : ""}`}><span>ÉTAT OBSERVÉ</span><strong>{seizureActive ? "●" : "○"}</strong><small>{vitals.state}</small></div>
+        </div>
+        <div className="monitor-bottom"><div className="monitor-status"><span className={simRunning ? "pulse-dot live" : "pulse-dot"}/>{simRunning ? "Simulation en cours" : elapsed >= 60 ? "Simulation terminée" : "Simulation en pause"}</div><div className="monitor-controls"><button className="button primary" onClick={() => setSimRunning(!simRunning)} disabled={elapsed >= 60}>{simRunning ? <><Pause size={16}/> Pause</> : <><Play size={16}/> {elapsed === 0 ? "Démarrer" : "Reprendre"}</>}</button><button className="button secondary" onClick={() => {setElapsed(0);setSimRunning(false);setObserved(false);}}><RotateCcw size={16}/> Réinitialiser</button></div></div>
+        {scenario?.id === "absence" && <div className={`event-banner ${seizureActive ? "event-active" : elapsed >= 20 ? "event-ended" : ""}`}><b>{seizureActive ? "Événement simulé : épisode de rupture de contact" : elapsed >= 20 ? "Fin de l'épisode simulé" : "Événement à observer"}</b><span>{seizureActive ? "Lina interrompt brièvement son activité et ne répond pas. Les paramètres affichés restent stables dans ce scénario pédagogique." : elapsed >= 20 ? "Le contact est retrouvé dans cette séquence fictive." : "Lancez la simulation pour observer la séquence. Dans une absence typique, les constantes peuvent rester inchangées."}</span></div>}
+        <div className="observe-row"><span>Votre observation : <b>{observed ? "Épisode repéré et chronométré" : "Aucune observation enregistrée"}</b></span><button className="text-button" onClick={() => setObserved(true)} disabled={elapsed < 12 || observed}>Marquer l'épisode observé <CheckCircle2 size={16}/></button></div>
+      </section>
       <div className="sim-grid">
         <section className="sim-main card">
           <div className="patient-card"><div className="patient-avatar">👧</div><div><span className="eyebrow">SITUATION CLINIQUE FICTIVE</span><b>{scenario.id === "absence" ? "Lina, 7 ans" : "Un enfant de 4 ans"}</b><p>{scenario.id === "absence" ? "L’enseignante remarque plusieurs épisodes brefs où Lina interrompt son activité, fixe devant elle et ne répond pas pendant quelques secondes, puis reprend ce qu’elle faisait." : "Un enfant présente un épisode pouvant évoquer une crise. Vous êtes invité à observer la situation et à réfléchir aux premières priorités."}</p></div></div>
