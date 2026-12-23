@@ -168,6 +168,22 @@ function App() {
       <div className="step-track"><span style={{width:`${((step+1)/steps.length)*100}%`}}/></div>
       <section className="monitor-panel card">
         <div className="monitor-heading"><div><div className="eyebrow">MONITEUR DE SIMULATION</div><h2>Surveillance en temps réel</h2><p>Valeurs fictives destinées à illustrer l'interface, non utilisables comme références cliniques.</p></div><div className="timer"><Timer size={18}/><strong>00:{String(elapsed).padStart(2,"0")}</strong><small>/ 01:00</small></div></div>
+        <div className="waveform-grid">
+          <div className="wave-card">
+            <div className="wave-label"><span className="wave-dot ecg-dot"/> ECG · tracé illustratif</div>
+            <svg viewBox="0 0 640 112" role="img" aria-label="Courbe ECG décorative de simulation" preserveAspectRatio="none">
+              <defs><pattern id="ecggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="#214b43" strokeOpacity=".35" strokeWidth=".7"/></pattern></defs>
+              <rect width="640" height="112" fill="url(#ecggrid)"/>
+              <polyline className={simRunning ? "wave-line moving" : "wave-line"} points="0,58 35,58 43,54 50,58 67,58 75,72 84,18 94,88 105,58 135,58 170,58 178,54 185,58 202,58 210,72 219,18 229,88 240,58 270,58 305,58 313,54 320,58 337,58 345,72 354,18 364,88 375,58 405,58 440,58 448,54 455,58 472,58 480,72 489,18 499,88 510,58 540,58 575,58 583,54 590,58 607,58 615,72 624,18 634,88 640,58"/>
+            </svg>
+            <div className="wave-foot"><span>Signal graphique fictif, sans valeur diagnostique</span><span>{simRunning ? "ANIMATION ACTIVE" : "EN ATTENTE"}</span></div>
+          </div>
+          <div className="wave-card trend-card">
+            <div className="wave-label"><span className="wave-dot trend-dot"/> Tendance des paramètres</div>
+            <div className="trend-bars"><div><i style={{height:`${Math.min(90,35+elapsed)}%`}}/><span>FC</span></div><div><i style={{height:`${Math.min(85,30+elapsed*.7)}%`}}/><span>FR</span></div><div><i style={{height:`${Math.max(25,75-elapsed*.25)}%`}}/><span>SpO₂</span></div></div>
+            <div className="wave-foot"><span>Évolution schématique</span><span>T+{elapsed}s</span></div>
+          </div>
+        </div>
         <div className="vitals-grid">
           <div className="vital-tile"><span>FC</span><strong>{vitals.hr}</strong><small>batt/min</small><div className="vital-bar"><i style={{width:"54%"}}/></div></div>
           <div className="vital-tile"><span>FR</span><strong>{vitals.rr}</strong><small>mouv/min</small><div className="vital-bar"><i style={{width:"48%"}}/></div></div>

@@ -36,3 +36,9 @@ Il s'agit d'un prototype technique et pédagogique. Les scénarios, réponses et
 - Séquence illustrative d'absence avec rupture de contact brève et constantes affichées stables.
 - Marquage de l'observation par l'apprenant.
 - Toutes les valeurs sont fictives et ne constituent pas des références cliniques.
+
+
+## Version 3 — moniteur enrichi
+- Ajout d'un tracé ECG purement illustratif et décoratif.
+- Ajout d'une visualisation schématique de tendance FC/FR/SpO₂.
+- Les tracés ne sont ni des signaux physiologiques mesurés ni des données cliniques interprétables.
