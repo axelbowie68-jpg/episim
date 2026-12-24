@@ -1,10 +1,59 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SCENARIOS } from './data/scenarios.js';
 import { createInitialState, stepSimulation } from './engine/v4Engine.js';
+import { computeAgeFromBirthDate, estimateWeightKg, sexLabel } from './engine/childProfile.js';
+import { buildActionPlan } from './engine/actionPlan.js';
+import ChildBuilder from './components/ChildBuilder.jsx';
+import ActionPlanCard from './components/ActionPlanCard.jsx';
 import Monitor from './components/Monitor.jsx';
+
+function defaultBirthDateFor4Years() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 4);
+  return d.toISOString().slice(0, 10);
+}
+
+function hydrateChild(raw) {
+  const ageInfo = computeAgeFromBirthDate(raw.birthDate);
+  return { ...raw, ageInfo };
+}
+
+function interpolatePrompt(text, child) {
+  return text
+    .replaceAll('{name}', child?.name || 'Enfant')
+    .replaceAll('{ageLabel}', child?.ageInfo?.label || 'âge non défini')
+    .replaceAll('{weightKg}', String(child?.weightKg || '—'));
+}
 
 export default function App() {
   const [space, setSpace] = useState('family');
+  const [childRaw, setChildRaw] = useState(() => {
+    const birthDate = defaultBirthDateFor4Years();
+    const ageInfo = computeAgeFromBirthDate(birthDate);
+    return {
+      name: 'Lucas',
+      sex: 'M',
+      birthDate,
+      weightKg: estimateWeightKg(ageInfo),
+      context: 'À la maison',
+      knownEpilepsy: false
+    };
+  });
+
+  const child = useMemo(() => hydrateChild(childRaw), [childRaw]);
+
+  const handleChildChange = (next) => {
+    const prevAge = childRaw.ageInfo?.label;
+    const nextAgeInfo = computeAgeFromBirthDate(next.birthDate);
+    const nextWeight =
+      nextAgeInfo && nextAgeInfo.label !== prevAge && next.weightKg === childRaw.weightKg
+        ? estimateWeightKg(nextAgeInfo)
+        : next.weightKg;
+    setChildRaw({ ...next, weightKg: nextWeight, ageInfo: nextAgeInfo });
+  };
+
+  const actionPlan = useMemo(() => buildActionPlan(child, space), [child, space]);
+
   const [simState, setSimState] = useState(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
@@ -22,7 +71,7 @@ export default function App() {
   }, [isRunning, simState]);
 
   const startScenario = (scenario) => {
-    setSimState(createInitialState(scenario));
+    setSimState(createInitialState(scenario, child));
     setElapsedSec(0);
     setIsRunning(true);
   };
@@ -33,8 +82,7 @@ export default function App() {
     const nextNode = next.scenario.nodes[next.currentNodeId];
     if (nextNode.terminal) {
       setIsRunning(false);
-      const earned = next.scenario.xp;
-      const newXp = xp + earned;
+      const newXp = xp + next.scenario.xp;
       setXp(newXp);
       localStorage.setItem('episim_xp', String(newXp));
     }
@@ -47,8 +95,8 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V4</span></h1>
-          <p className="subtitle">Apprendre. Simuler. Protéger. — Moteur à embranchements</p>
+          <h1>Épi'Sim <span className="badge">V5</span></h1>
+          <p className="subtitle">Profil enfant personnalisé · Plan d’action par âge · Moteur à embranchements</p>
         </div>
         <div className="xp-pill">Niveau {level} · {xp} XP</div>
       </header>
@@ -56,19 +104,16 @@ export default function App() {
       {!simState ? (
         <main>
           <div className="space-switch">
-            <button
-              className={space === 'family' ? 'active' : ''}
-              onClick={() => setSpace('family')}
-            >
+            <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
               Espace Familles
             </button>
-            <button
-              className={space === 'pro' ? 'active' : ''}
-              onClick={() => setSpace('pro')}
-            >
+            <button className={space === 'pro' ? 'active' : ''} onClick={() => setSpace('pro')}>
               Espace Professionnels
             </button>
           </div>
+
+          <ChildBuilder child={child} onChange={handleChildChange} />
+          <ActionPlanCard plan={actionPlan} />
 
           <section className="catalog">
             {filtered.map((sc) => (
@@ -79,7 +124,7 @@ export default function App() {
                 </div>
                 <h2>{sc.title}</h2>
                 <p>
-                  Patient fictif : <strong>{sc.patient.name}</strong> ({sc.patient.age}, {sc.patient.weight}) — {sc.patient.context}
+                  Enfant : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)
                 </p>
                 <button className="primary-btn" onClick={() => startScenario(sc)}>
                   Lancer la simulation
@@ -100,6 +145,10 @@ export default function App() {
           </div>
 
           <h2>{simState.scenario.title}</h2>
+          <p className="muted">
+            {simState.childProfile.name} · {sexLabel(simState.childProfile.sex)} · {simState.childProfile.ageInfo?.label} · {simState.childProfile.weightKg} kg
+          </p>
+
           <Monitor vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
 
           {(() => {
@@ -109,6 +158,7 @@ export default function App() {
                 <section className="debrief-card">
                   <h3>Débriefing final</h3>
                   <p className="summary">{node.summary}</p>
+                  <ActionPlanCard plan={buildActionPlan(simState.childProfile, space)} />
                   <p className="score">Score de décision : {simState.score} pts · +{simState.scenario.xp} XP ajoutés</p>
                   <ul className="history-list">
                     {simState.history.map((h, i) => (
@@ -127,7 +177,7 @@ export default function App() {
 
             return (
               <section className="node-card">
-                <p className="prompt">{node.prompt}</p>
+                <p className="prompt">{interpolatePrompt(node.prompt, simState.childProfile)}</p>
                 <div className="choices">
                   {node.choices.map((c, idx) => (
                     <button key={idx} className="choice-btn" onClick={() => handleChoice(idx)}>

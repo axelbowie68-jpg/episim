@@ -1,10 +1,16 @@
-export function createInitialState(scenario) {
+export function createInitialState(scenario, childProfile) {
+  const baseVitals = { ...scenario.initialVitals };
+  if (childProfile?.ageInfo?.ageGroup === 'infant') {
+    baseVitals.fc = Math.max(baseVitals.fc, 136);
+    baseVitals.fr = Math.max(baseVitals.fr, 34);
+  }
   return {
     scenario,
+    childProfile,
     currentNodeId: scenario.startNodeId,
-    vitals: { ...scenario.initialVitals },
+    vitals: baseVitals,
     history: [],
-    vitalsTimeline: [{ t: 0, ...scenario.initialVitals }],
+    vitalsTimeline: [{ t: 0, ...baseVitals }],
     score: 0
   };
 }
@@ -18,8 +24,8 @@ export function stepSimulation(state, choiceIndex, elapsedSec = 0) {
 
   const delta = choice.delta || { fc: 0, fr: 0, spo2: 0 };
   const nextVitals = {
-    fc: Math.max(40, Math.min(200, state.vitals.fc + (delta.fc || 0))),
-    fr: Math.max(8, Math.min(60, state.vitals.fr + (delta.fr || 0))),
+    fc: Math.max(40, Math.min(210, state.vitals.fc + (delta.fc || 0))),
+    fr: Math.max(8, Math.min(65, state.vitals.fr + (delta.fr || 0))),
     spo2: Math.max(70, Math.min(100, state.vitals.spo2 + (delta.spo2 || 0))),
     consciousness: choice.consciousness || state.vitals.consciousness
   };
