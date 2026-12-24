@@ -6,7 +6,7 @@ export function buildActionPlan(child, space = 'family') {
     : 'Pas d’épilepsie connue : traiter comme une première crise à faire évaluer.';
 
   const commonSteps = [
-    'Chronométrer dès le début (heure + durée) et filmer/noter si possible sans gêner la sécurité.',
+    'Chronométrer dès le début (heure + durée) et noter les signes observés.',
     'Dégager l’environnement, protéger la tête, desserrer ce qui serre le cou.',
     'Ne jamais bloquer les mouvements ni mettre d’objet ou de liquide dans la bouche.',
     'À l’arrêt des secousses, mettre en position latérale de sécurité (PLS) et surveiller la respiration.'

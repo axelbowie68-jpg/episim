@@ -1,16 +1,35 @@
 import React from 'react';
-import { ageGroupLabel, sexLabel } from '../engine/childProfile.js';
+import { ageGroupLabel, computeAgeFromBirthDate, estimateWeightKg, sexLabel } from '../engine/childProfile.js';
 
-export default function ChildBuilder({ child, onChange }) {
-  const updateField = (patch) => onChange({ ...child, ...patch });
+export default function ChildBuilder({
+  child,
+  savedChildren,
+  activeChildId,
+  onSelectChild,
+  onChange,
+  onSaveNew,
+  onDeleteChild
+}) {
   const ageInfo = child.ageInfo;
+
+  const updateField = (patch) => {
+    const next = { ...child, ...patch };
+    if (patch.birthDate !== undefined) {
+      const nextAge = computeAgeFromBirthDate(patch.birthDate);
+      next.ageInfo = nextAge;
+      if (nextAge) {
+        next.weightKg = estimateWeightKg(nextAge);
+      }
+    }
+    onChange(next);
+  };
 
   return (
     <section className="builder-card">
       <div className="builder-header">
         <div>
-          <h2>Profil de l’enfant fictif</h2>
-          <p className="muted">Aucune donnée réelle identifiante — l’âge est calculé par date de naissance.</p>
+          <h2>Menu de création — Profil enfant fictif</h2>
+          <p className="muted">Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle identifiante).</p>
         </div>
         {ageInfo && (
           <span className="age-pill">
@@ -18,6 +37,38 @@ export default function ChildBuilder({ child, onChange }) {
           </span>
         )}
       </div>
+
+      {savedChildren.length > 0 && (
+        <div className="saved-profiles">
+          {savedChildren.map((sc) => {
+            const info = computeAgeFromBirthDate(sc.birthDate);
+            return (
+              <div
+                key={sc.id}
+                className={`profile-chip ${sc.id === activeChildId ? 'active' : ''}`}
+                onClick={() => onSelectChild(sc.id)}
+              >
+                <span>
+                  <strong>{sc.name || 'Enfant'}</strong> · {info ? info.label : '—'}
+                </span>
+                {savedChildren.length > 1 && (
+                  <button
+                    type="button"
+                    className="chip-delete"
+                    title="Supprimer ce profil"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteChild(sc.id);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="form-grid">
         <label>
@@ -80,10 +131,15 @@ export default function ChildBuilder({ child, onChange }) {
         </label>
       </div>
 
-      <p className="summary-line">
-        Fiche active : <strong>{child.name || 'Enfant'}</strong> · {sexLabel(child.sex)} ·{' '}
-        {ageInfo ? ageInfo.label : 'Date invalide'} · {child.weightKg} kg
-      </p>
+      <div className="builder-actions">
+        <p className="summary-line">
+          Actif : <strong>{child.name || 'Enfant'}</strong> · {sexLabel(child.sex)} ·{' '}
+          {ageInfo ? ageInfo.label : 'Date invalide'} · {child.weightKg} kg
+        </p>
+        <button type="button" className="secondary-btn" onClick={onSaveNew}>
+          + Enregistrer comme nouvel enfant
+        </button>
+      </div>
     </section>
   );
 }

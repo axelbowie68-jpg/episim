@@ -5,17 +5,17 @@ import { computeAgeFromBirthDate, estimateWeightKg, sexLabel } from './engine/ch
 import { buildActionPlan } from './engine/actionPlan.js';
 import ChildBuilder from './components/ChildBuilder.jsx';
 import ActionPlanCard from './components/ActionPlanCard.jsx';
+import ScenarioCreator from './components/ScenarioCreator.jsx';
 import Monitor from './components/Monitor.jsx';
 
-function defaultBirthDateFor4Years() {
+function defaultBirthDateForYears(n) {
   const d = new Date();
-  d.setFullYear(d.getFullYear() - 4);
+  d.setFullYear(d.getFullYear() - n);
   return d.toISOString().slice(0, 10);
 }
 
 function hydrateChild(raw) {
-  const ageInfo = computeAgeFromBirthDate(raw.birthDate);
-  return { ...raw, ageInfo };
+  return { ...raw, ageInfo: computeAgeFromBirthDate(raw.birthDate) };
 }
 
 function interpolatePrompt(text, child) {
@@ -25,34 +25,75 @@ function interpolatePrompt(text, child) {
     .replaceAll('{weightKg}', String(child?.weightKg || '—'));
 }
 
+const DEFAULT_CHILD = (() => {
+  const birthDate = defaultBirthDateForYears(4);
+  const ageInfo = computeAgeFromBirthDate(birthDate);
+  return {
+    id: 'default-lucas',
+    name: 'Lucas',
+    sex: 'M',
+    birthDate,
+    weightKg: estimateWeightKg(ageInfo),
+    context: 'À la maison',
+    knownEpilepsy: false
+  };
+})();
+
 export default function App() {
+  const [activeTab, setActiveTab] = useState('simulations');
   const [space, setSpace] = useState('family');
-  const [childRaw, setChildRaw] = useState(() => {
-    const birthDate = defaultBirthDateFor4Years();
-    const ageInfo = computeAgeFromBirthDate(birthDate);
-    return {
-      name: 'Lucas',
-      sex: 'M',
-      birthDate,
-      weightKg: estimateWeightKg(ageInfo),
-      context: 'À la maison',
-      knownEpilepsy: false
-    };
+
+  const [savedChildren, setSavedChildren] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('episim_children') || '[]');
+      return stored.length > 0 ? stored : [DEFAULT_CHILD];
+    } catch {
+      return [DEFAULT_CHILD];
+    }
+  });
+  const [activeChildId, setActiveChildId] = useState(savedChildren[0].id);
+
+  const [customScenarios, setCustomScenarios] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('episim_custom_scenarios') || '[]');
+    } catch {
+      return [];
+    }
   });
 
-  const child = useMemo(() => hydrateChild(childRaw), [childRaw]);
+  useEffect(() => {
+    localStorage.setItem('episim_children', JSON.stringify(savedChildren));
+  }, [savedChildren]);
 
-  const handleChildChange = (next) => {
-    const prevAge = childRaw.ageInfo?.label;
-    const nextAgeInfo = computeAgeFromBirthDate(next.birthDate);
-    const nextWeight =
-      nextAgeInfo && nextAgeInfo.label !== prevAge && next.weightKg === childRaw.weightKg
-        ? estimateWeightKg(nextAgeInfo)
-        : next.weightKg;
-    setChildRaw({ ...next, weightKg: nextWeight, ageInfo: nextAgeInfo });
+  useEffect(() => {
+    localStorage.setItem('episim_custom_scenarios', JSON.stringify(customScenarios));
+  }, [customScenarios]);
+
+  const activeChildRaw = savedChildren.find((c) => c.id === activeChildId) || savedChildren[0] || DEFAULT_CHILD;
+  const child = useMemo(() => hydrateChild(activeChildRaw), [activeChildRaw]);
+
+  const updateActiveChild = (nextRaw) => {
+    const clean = { ...nextRaw };
+    delete clean.ageInfo;
+    setSavedChildren((list) => list.map((c) => (c.id === activeChildRaw.id ? clean : c)));
+  };
+
+  const saveNewChild = () => {
+    const clean = { ...activeChildRaw, id: `child-${Date.now()}` };
+    setSavedChildren((list) => [...list, clean]);
+    setActiveChildId(clean.id);
+  };
+
+  const deleteChild = (id) => {
+    setSavedChildren((list) => {
+      const next = list.filter((c) => c.id !== id);
+      if (id === activeChildId && next.length > 0) setActiveChildId(next[0].id);
+      return next.length > 0 ? next : [DEFAULT_CHILD];
+    });
   };
 
   const actionPlan = useMemo(() => buildActionPlan(child, space), [child, space]);
+  const allScenarios = useMemo(() => [...SCENARIOS, ...customScenarios], [customScenarios]);
 
   const [simState, setSimState] = useState(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -89,20 +130,35 @@ export default function App() {
   };
 
   const level = Math.floor(xp / 200) + 1;
-  const filtered = SCENARIOS.filter((s) => s.space === space);
+  const filtered = allScenarios.filter((s) => s.space === space);
 
   return (
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V5</span></h1>
-          <p className="subtitle">Profil enfant personnalisé · Plan d’action par âge · Moteur à embranchements</p>
+          <h1>Épi'Sim <span className="badge">V5.2</span></h1>
+          <p className="subtitle">Menu de création · Profils enfants · Plan d’action par âge · Scénarios</p>
         </div>
         <div className="xp-pill">Niveau {level} · {xp} XP</div>
       </header>
 
       {!simState ? (
         <main>
+          <nav className="main-menu" aria-label="Menu principal">
+            <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>
+              Simulations
+            </button>
+            <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>
+              Créer un enfant
+            </button>
+            <button className={activeTab === 'plan' ? 'active' : ''} onClick={() => setActiveTab('plan')}>
+              Plan d’action
+            </button>
+            <button className={activeTab === 'creator' ? 'active' : ''} onClick={() => setActiveTab('creator')}>
+              Créer un scénario
+            </button>
+          </nav>
+
           <div className="space-switch">
             <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
               Espace Familles
@@ -112,32 +168,60 @@ export default function App() {
             </button>
           </div>
 
-          <ChildBuilder child={child} onChange={handleChildChange} />
-          <ActionPlanCard plan={actionPlan} />
+          <div className="active-child-banner">
+            Enfant actif : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)
+            {activeTab !== 'child' && (
+              <button className="link-btn" onClick={() => setActiveTab('child')}>Modifier</button>
+            )}
+          </div>
 
-          <section className="catalog">
-            {filtered.map((sc) => (
-              <article key={sc.id} className="card">
-                <div className="card-meta">
-                  <span className="tag">{sc.difficulty}</span>
-                  <span className="xp-tag">+{sc.xp} XP</span>
-                </div>
-                <h2>{sc.title}</h2>
-                <p>
-                  Enfant : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)
-                </p>
-                <button className="primary-btn" onClick={() => startScenario(sc)}>
-                  Lancer la simulation
-                </button>
-              </article>
-            ))}
-          </section>
+          {activeTab === 'child' && (
+            <ChildBuilder
+              child={child}
+              savedChildren={savedChildren}
+              activeChildId={activeChildId}
+              onSelectChild={setActiveChildId}
+              onChange={updateActiveChild}
+              onSaveNew={saveNewChild}
+              onDeleteChild={deleteChild}
+            />
+          )}
+
+          {activeTab === 'plan' && <ActionPlanCard plan={actionPlan} />}
+
+          {activeTab === 'creator' && (
+            <ScenarioCreator
+              customScenarios={customScenarios}
+              onCreate={(sc) => setCustomScenarios((list) => [sc, ...list])}
+              onDelete={(id) => setCustomScenarios((list) => list.filter((s) => s.id !== id))}
+            />
+          )}
+
+          {activeTab === 'simulations' && (
+            <section className="catalog">
+              {filtered.map((sc) => (
+                <article key={sc.id} className="card">
+                  <div className="card-meta">
+                    <span className="tag">{sc.isCustom ? 'Personnalisé' : sc.difficulty}</span>
+                    <span className="xp-tag">+{sc.xp} XP</span>
+                  </div>
+                  <h2>{sc.title}</h2>
+                  <p>
+                    Enfant : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)
+                  </p>
+                  <button className="primary-btn" onClick={() => startScenario(sc)}>
+                    Lancer la simulation
+                  </button>
+                </article>
+              ))}
+            </section>
+          )}
         </main>
       ) : (
         <main className="sim-layout">
           <div className="sim-top">
             <button className="ghost-btn" onClick={() => { setSimState(null); setIsRunning(false); }}>
-              ← Retour au catalogue
+              ← Retour au menu
             </button>
             <button className="ghost-btn" onClick={() => setIsRunning((r) => !r)}>
               {isRunning ? 'Pause' : 'Reprendre'}
