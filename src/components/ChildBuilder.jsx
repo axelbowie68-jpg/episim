@@ -35,6 +35,10 @@ export default function ChildBuilder({
               ? 'Bienvenue sur Épi'Sim V8 — Crée ton enfant fictif pour commencer'
               : 'Menu de création — Profil enfant fictif'}
           </h2>
+  {introMode
+    ? "Bienvenue sur Épi'Sim V8 – Crée ton enfant fictif pour commencer"
+    : 'Menu de création – Profil enfant fictif'}
+</h2>
           <p className="muted">
             {introMode
               ? 'Choisis les paramètres de l’enfant fictif (âge, poids, contexte). Ils serviront à adapter les normes médicales, les plans RCP/PLS et les scénarios.'
