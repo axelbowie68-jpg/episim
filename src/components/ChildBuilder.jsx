@@ -8,7 +8,9 @@ export default function ChildBuilder({
   onSelectChild,
   onChange,
   onSaveNew,
-  onDeleteChild
+  onDeleteChild,
+  introMode = false,
+  onConfirmStart = null
 }) {
   const ageInfo = child.ageInfo;
 
@@ -25,11 +27,19 @@ export default function ChildBuilder({
   };
 
   return (
-    <section className="builder-card">
+    <section className={`builder-card ${introMode ? 'intro-builder' : ''}`}>
       <div className="builder-header">
         <div>
-          <h2>Menu de création — Profil enfant fictif</h2>
-          <p className="muted">Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle identifiante).</p>
+          <h2>
+            {introMode
+              ? 'Bienvenue sur Épi'Sim V8 — Crée ton enfant fictif pour commencer'
+              : 'Menu de création — Profil enfant fictif'}
+          </h2>
+          <p className="muted">
+            {introMode
+              ? 'Choisis les paramètres de l’enfant fictif (âge, poids, contexte). Ils serviront à adapter les normes médicales, les plans RCP/PLS et les scénarios.'
+              : 'Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle identifiante).'}
+          </p>
         </div>
         {ageInfo && (
           <span className="age-pill">
@@ -38,7 +48,7 @@ export default function ChildBuilder({
         )}
       </div>
 
-      {savedChildren.length > 0 && (
+      {savedChildren.length > 0 && !introMode && (
         <div className="saved-profiles">
           {savedChildren.map((sc) => {
             const info = computeAgeFromBirthDate(sc.birthDate);
@@ -136,9 +146,19 @@ export default function ChildBuilder({
           Actif : <strong>{child.name || 'Enfant'}</strong> · {sexLabel(child.sex)} ·{' '}
           {ageInfo ? ageInfo.label : 'Date invalide'} · {child.weightKg} kg
         </p>
-        <button type="button" className="secondary-btn" onClick={onSaveNew}>
-          + Enregistrer comme nouvel enfant
-        </button>
+        {introMode && onConfirmStart ? (
+          <button
+            type="button"
+            className="primary-btn intro-start-btn"
+            onClick={onConfirmStart}
+          >
+            Commencer le simulateur →
+          </button>
+        ) : (
+          <button type="button" className="secondary-btn" onClick={onSaveNew}>
+            + Enregistrer comme nouvel enfant
+          </button>
+        )}
       </div>
     </section>
   );

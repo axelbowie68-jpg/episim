@@ -1,27 +1,23 @@
-# Épi'Sim V7
+# Épi'Sim V8 — Alpha 1.0
 
-Simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
+Première version **Alpha 1.0** du simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
 
-## Nouveautés V7
-- **Nouvelle catégorie « Scénarios spéciaux »** (`src/data/scenarios.js`) regroupant les 12 types de crises demandés :
-  1. Tonique
-  2. Clonique
-  3. Myoclonique
-  4. Atonique
-  5. Myoclonique-atone
-  6. Tonico-clonique-myoclonique
-  7. Spasmes épileptiques
-  8. Absence typique
-  9. Absence atypique
-  10. Absence myoclonique
-  11. Myoclonie palpébrale
-  12. Crise motrice ou non motrice non classée
-- **Mode « Scénario guidé par l'app »** : disponible pour tous les scénarios (et dans la barre d'action rapide en simulation) : met en évidence l'étape recommandée par l'application, affiche un bandeau de guidage pas à pas et propose un bouton **« Appliquer le conseil de l'app »**.
-- **Conservation de tout le socle V6** : progression par niveaux et XP, actions rapides permanentes (**Ne rien faire** / **Appeler les secours 15 / 112 — Stopper**), profils enfants fictifs, plan d'action adapté à l'âge et créateur de scénarios.
+## Nouveautés V8 (Alpha 1.0)
+- **Création de l'enfant avant de commencer** : un écran d'accueil guidé permet de créer et valider le profil fictif de l'enfant (prénom, sexe, date de naissance, poids estimé, contexte, épilepsie connue) avant d'entrer dans le simulateur.
+- **Normes médicales pédiatriques selon l'âge** (`src/data/medicalGuides.js`) : repères indicatifs de fréquence cardiaque (FC), fréquence respiratoire (FR), SpO₂ et estimation pondérale adaptés automatiquement à la tranche d'âge de l'enfant actif.
+- **Plan RCP (Réanimation Cardio-Pulmonaire)** : étapes détaillées selon l'âge (nourrisson < 1 an, enfant 1–11 ans, adolescent 12–17 ans) — appel 15/112, insufflations initiales, compressions thoraciques.
+- **Plan PLS (Position Latérale de Sécurité)** : étapes illustrées par texte et points de vigilance respiratoires adaptés à la tranche d'âge.
+- **Donner un avis sur l'app** : nouvel onglet permettant de noter l'application (1 à 5 étoiles), laisser un commentaire et consulter/supprimer ses avis sauvegardés en local (`localStorage`).
+- **Conservation intégrale du socle V7** :
+  - Parcours progressif **Niveaux 1 à 4** avec système d'XP et **Mode test (tout débloquer)**
+  - Onglet **Scénarios spéciaux (12)** (Tonique, Clonique, Myoclonique, Atonique, Myoclonique-atone, Tonico-clonique-myoclonique, Spasmes épileptiques, Absence typique, Absence atypique, Absence myoclonique, Myoclonie palpébrale, Crise motrice ou non motrice non classée)
+  - **Mode guidé intégralement par l'app**
+  - Actions rapides permanentes en simulation (**Ne rien faire** / **Appeler les secours 15 / 112 — Stopper**)
+  - Créateur de scénarios personnalisés et sauvegarde multi-enfants
 
-> **Avertissement** : outil exclusivement pédagogique et illustratif. Aucune donnée réelle identifiante n'est collectée, et les scénarios/plans d'action ne remplacent pas un avis médical ni un protocole validé.
+> **Avertissement** : outil exclusivement pédagogique et illustratif. Aucune donnée réelle identifiante n'est collectée, et les normes, plans RCP/PLS ou scénarios ne remplacent pas une formation aux premiers secours certifiée ni un avis médical.
 
 ## Déploiement sur GitHub + Vercel
-1. Décompresse `episim-v7.zip`.
-2. Remplace le contenu de ton dépôt GitHub `episim` par les fichiers contenus dans `episim-v7`.
-3. Clique sur **Commit changes** pour déclencher le redéploiement Vercel.
+1. Décompresse `episim-v8-alpha1.zip`.
+2. Remplace le contenu de ton dépôt GitHub `episim` par les fichiers du dossier `episim-v8-alpha1`.
+3. Clique sur **Commit changes** : Vercel redéploiera automatiquement le site.

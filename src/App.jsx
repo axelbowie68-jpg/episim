@@ -11,6 +11,8 @@ import { computeAgeFromBirthDate, estimateWeightKg, sexLabel } from './engine/ch
 import { buildActionPlan } from './engine/actionPlan.js';
 import ChildBuilder from './components/ChildBuilder.jsx';
 import ActionPlanCard from './components/ActionPlanCard.jsx';
+import MedicalGuides from './components/MedicalGuides.jsx';
+import FeedbackSection from './components/FeedbackSection.jsx';
 import ScenarioCreator from './components/ScenarioCreator.jsx';
 import Monitor from './components/Monitor.jsx';
 
@@ -46,6 +48,9 @@ const DEFAULT_CHILD = (() => {
 })();
 
 export default function App() {
+  const [hasCreatedChild, setHasCreatedChild] = useState(
+    () => localStorage.getItem('episim_onboarded_v8') === 'true'
+  );
   const [activeTab, setActiveTab] = useState('simulations');
   const [space, setSpace] = useState('family');
   const [unlockAll, setUnlockAll] = useState(false);
@@ -68,6 +73,14 @@ export default function App() {
     }
   });
 
+  const [feedbacks, setFeedbacks] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('episim_feedbacks') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem('episim_children', JSON.stringify(savedChildren));
   }, [savedChildren]);
@@ -75,6 +88,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('episim_custom_scenarios', JSON.stringify(customScenarios));
   }, [customScenarios]);
+
+  useEffect(() => {
+    localStorage.setItem('episim_feedbacks', JSON.stringify(feedbacks));
+  }, [feedbacks]);
 
   const activeChildRaw = savedChildren.find((c) => c.id === activeChildId) || savedChildren[0] || DEFAULT_CHILD;
   const child = useMemo(() => hydrateChild(activeChildRaw), [activeChildRaw]);
@@ -97,6 +114,12 @@ export default function App() {
       if (id === activeChildId && next.length > 0) setActiveChildId(next[0].id);
       return next.length > 0 ? next : [DEFAULT_CHILD];
     });
+  };
+
+  const confirmOnboardingChild = () => {
+    localStorage.setItem('episim_onboarded_v8', 'true');
+    setHasCreatedChild(true);
+    setActiveTab('simulations');
   };
 
   const actionPlan = useMemo(() => buildActionPlan(child, space), [child, space]);
@@ -170,12 +193,38 @@ export default function App() {
 
   const specialFiltered = allScenarios.filter((s) => s.category === 'special');
 
+  if (!hasCreatedChild) {
+    return (
+      <div className="app">
+        <header className="header">
+          <div>
+            <h1>Épi'Sim <span className="badge">V8 · Alpha 1.0</span></h1>
+            <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer le simulateur</p>
+          </div>
+        </header>
+        <main>
+          <ChildBuilder
+            child={child}
+            savedChildren={savedChildren}
+            activeChildId={activeChildId}
+            onSelectChild={setActiveChildId}
+            onChange={updateActiveChild}
+            onSaveNew={saveNewChild}
+            onDeleteChild={deleteChild}
+            introMode={true}
+            onConfirmStart={confirmOnboardingChild}
+          />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V7</span></h1>
-          <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Mode guidé par l'app</p>
+          <h1>Épi'Sim <span className="badge">V8 · Alpha 1.0</span></h1>
+          <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Normes, RCP & PLS · Avis</p>
         </div>
         <div className="xp-pill">
           Niveau {levelInfo.level} · {xp} XP
@@ -210,18 +259,24 @@ export default function App() {
             <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>
               Scénarios spéciaux (12)
             </button>
-            <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>
-              Créer un enfant
+            <button className={activeTab === 'guides' ? 'active' : ''} onClick={() => setActiveTab('guides')}>
+              Normes, RCP & PLS
             </button>
             <button className={activeTab === 'plan' ? 'active' : ''} onClick={() => setActiveTab('plan')}>
               Plan d’action
             </button>
+            <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>
+              Enfants
+            </button>
             <button className={activeTab === 'creator' ? 'active' : ''} onClick={() => setActiveTab('creator')}>
-              Créer un scénario
+              Créer scénario
+            </button>
+            <button className={activeTab === 'feedback' ? 'active' : ''} onClick={() => setActiveTab('feedback')}>
+              Donner un avis
             </button>
           </nav>
 
-          {activeTab !== 'special' && (
+          {(activeTab === 'simulations' || activeTab === 'plan') && (
             <div className="space-switch">
               <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
                 Espace Familles
@@ -263,7 +318,17 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'guides' && <MedicalGuides child={child} />}
+
           {activeTab === 'plan' && <ActionPlanCard plan={actionPlan} />}
+
+          {activeTab === 'feedback' && (
+            <FeedbackSection
+              feedbacks={feedbacks}
+              onAddFeedback={(fb) => setFeedbacks((list) => [fb, ...list])}
+              onDeleteFeedback={(id) => setFeedbacks((list) => list.filter((f) => f.id !== id))}
+            />
+          )}
 
           {activeTab === 'creator' && (
             <ScenarioCreator
