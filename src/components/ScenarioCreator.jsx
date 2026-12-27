@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 export default function ScenarioCreator({ customScenarios, onCreate, onDelete }) {
   const [title, setTitle] = useState('');
   const [space, setSpace] = useState('family');
-  const [difficulty, setDifficulty] = useState('Débutant');
+  const [severity, setSeverity] = useState('moderate');
   const [xp, setXp] = useState(120);
   const [prompt, setPrompt] = useState("{name} ({ageLabel}) présente une crise inattendue. Que fais-tu ?");
   const [goodChoice, setGoodChoice] = useState("Sécuriser l'environnement, chronométrer et surveiller");
@@ -19,10 +19,12 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
       id: `custom-${Date.now()}`,
       isCustom: true,
       space,
-      difficulty,
+      severity,
+      levelRequired: 1,
+      minXp: 0,
+      difficulty: 'Personnalisé',
       xp: Number(xp) || 100,
       title: title.trim(),
-      defaultContext: 'Scénario personnalisé',
       startNodeId: 'step1',
       initialVitals: { fc: 115, fr: 24, spo2: 97, consciousness: 'À évaluer' },
       nodes: {
@@ -66,7 +68,7 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
     <section className="builder-card">
       <h2>Menu de création — Nouveau scénario</h2>
       <p className="muted">
-        Tu peux utiliser <code>{'{name}'}</code>, <code>{'{ageLabel}'}</code> et <code>{'{weightKg}'}</code> dans le texte de la situation.
+        Utilise <code>{'{name}'}</code>, <code>{'{ageLabel}'}</code> et <code>{'{weightKg}'}</code> dans le texte.
       </p>
 
       <form onSubmit={handleSubmit} className="creator-form">
@@ -89,11 +91,11 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
             </select>
           </label>
           <label>
-            Difficulté
-            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              <option value="Débutant">Débutant</option>
-              <option value="Intermédiaire">Intermédiaire</option>
-              <option value="Avancé">Avancé</option>
+            Gravité
+            <select value={severity} onChange={(e) => setSeverity(e.target.value)}>
+              <option value="mild">Légère (ex. absence)</option>
+              <option value="moderate">Modérée</option>
+              <option value="severe">Sévère (urgence 15/112)</option>
             </select>
           </label>
           <label>

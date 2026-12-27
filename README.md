@@ -1,16 +1,17 @@
-# Épi'Sim V5.2
+# Épi'Sim V6
 
 Simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
 
-## Nouveautés V5.2 — Menu de création dédié
-- **Navigation par onglets** (`Simulations`, `Créer un enfant`, `Plan d'action`, `Créer un scénario`).
-- **Création d'enfants fictifs sauvegardés en local** (`localStorage`) : possibilité de créer, modifier, sélectionner ou supprimer plusieurs profils (prénom, sexe, date de naissance avec calcul automatique de l'âge, poids, contexte, épilepsie connue).
-- **Plan d'action par âge dédié** : aperçu clair selon l'enfant actif et l'espace (*Familles* / *Professionnels*).
-- **Éditeur de scénarios personnalisés** : crée tes propres cas (titre, espace, difficulté, XP, question et choix à embranchement simple) et lance-les directement dans le simulateur.
+## Nouveautés V6
+- **Catalogue progressif classé par niveau et XP** (`src/data/scenarios.js`) : de l'absence (Niveau 1) à la crise tonico-clonique sévère / état de mal épileptique (Niveau 4), avec déblocage selon l'XP accumulée.
+- **Actions rapides permanentes en simulation** :
+  - **Ne rien faire (observer / attendre)** : fait évoluer la simulation ou passer vers une branche de conséquence.
+  - **Appeler directement les secours (15 / 112)** : stoppe immédiatement la simulation et ouvre un débriefing dédié selon la situation.
+- **Conservation de tout le socle V5.2** : menu par onglets, création et sauvegarde de plusieurs enfants fictifs, calcul d'âge par date de naissance, plan d'action adapté à l'âge et créateur de scénarios.
 
-> **Avertissement** : outil strictement pédagogique et illustratif. Aucune donnée réelle identifiante n'est collectée, et les plans d'action ne remplacent pas un avis médical ou un protocole validé.
+> **Avertissement** : outil exclusivement pédagogique et illustratif. Aucune donnée réelle identifiante n'est collectée, et les scénarios/plans d'action ne remplacent pas un avis médical ni un protocole validé.
 
 ## Déploiement sur GitHub + Vercel
-1. Décompresse `episim-v5-2.zip`.
-2. Remplace le contenu de ton dépôt GitHub `episim` par les fichiers contenus dans `episim-v5-2`.
+1. Décompresse `episim-v6.zip`.
+2. Remplace le contenu de ton dépôt GitHub `episim` par les fichiers contenus dans `episim-v6`.
 3. Clique sur **Commit changes** pour déclencher le redéploiement Vercel.

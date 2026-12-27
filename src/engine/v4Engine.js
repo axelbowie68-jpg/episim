@@ -11,7 +11,9 @@ export function createInitialState(scenario, childProfile) {
     vitals: baseVitals,
     history: [],
     vitalsTimeline: [{ t: 0, ...baseVitals }],
-    score: 0
+    score: 0,
+    stoppedByEmergency: false,
+    emergencyOutcome: null
   };
 }
 
@@ -21,6 +23,10 @@ export function stepSimulation(state, choiceIndex, elapsedSec = 0) {
 
   const choice = node.choices[choiceIndex];
   if (!choice) return state;
+
+  if (choice.triggersEmergencyStop) {
+    return triggerEmergencyCall(state, elapsedSec, choice.feedback);
+  }
 
   const delta = choice.delta || { fc: 0, fr: 0, spo2: 0 };
   const nextVitals = {
@@ -44,6 +50,75 @@ export function stepSimulation(state, choiceIndex, elapsedSec = 0) {
         choiceLabel: choice.label,
         feedback: choice.feedback,
         quality: choice.quality || 'neutral',
+        timeSec: elapsedSec
+      }
+    ]
+  };
+}
+
+export function triggerEmergencyCall(state, elapsedSec = 0, customFeedback = null) {
+  const isSevere = state.scenario.severity === 'severe' || state.scenario.severity === 'moderate';
+  const quality = isSevere ? 'good' : 'neutral';
+  const defaultFeedback = isSevere
+    ? 'Appel direct au 15 / 112 : la simulation est stoppée pour laisser la prise en charge aux secours.'
+    : 'Appel direct au 15 / 112 : simulation stoppée. Pour un épisode bref sans signe de gravité, une observation structurée et un avis médical suffisent souvent.';
+
+  return {
+    ...state,
+    currentNodeId: '__emergency_stop__',
+    stoppedByEmergency: true,
+    emergencyOutcome: {
+      summary: customFeedback || defaultFeedback,
+      quality
+    },
+    score: state.score + (isSevere ? 60 : 20),
+    history: [
+      ...state.history,
+      {
+        nodeId: state.currentNodeId,
+        prompt: 'Action directe',
+        choiceLabel: 'Appeler directement les secours (15 / 112)',
+        feedback: customFeedback || defaultFeedback,
+        quality,
+        timeSec: elapsedSec
+      }
+    ]
+  };
+}
+
+export function triggerDoNothing(state, elapsedSec = 0) {
+  const node = state.scenario.nodes[state.currentNodeId];
+  if (!node || node.terminal || state.stoppedByEmergency) return state;
+
+  const isSevere = state.scenario.severity === 'severe';
+  const nextVitals = {
+    fc: Math.min(210, state.vitals.fc + (isSevere ? 12 : 2)),
+    fr: Math.max(8, state.vitals.fr - (isSevere ? 3 : 0)),
+    spo2: Math.max(70, state.vitals.spo2 - (isSevere ? 5 : 0)),
+    consciousness: state.vitals.consciousness
+  };
+
+  const feedback =
+    state.scenario.severity === 'mild'
+      ? "Ne rien faire physiquement et observer calmement peut être adapté lors d'une absence brève — pense quand même à chronométrer et noter l'épisode."
+      : "Ne rien faire laisse la situation évoluer sans sécurisation ni surveillance : les constantes peuvent se dégrader.";
+
+  const nextNodeId = node.choices?.[0]?.nextNodeId || state.currentNodeId;
+
+  return {
+    ...state,
+    currentNodeId: nextNodeId,
+    vitals: nextVitals,
+    score: state.score + (state.scenario.severity === 'mild' ? 20 : -10),
+    vitalsTimeline: [...state.vitalsTimeline, { t: elapsedSec, ...nextVitals }],
+    history: [
+      ...state.history,
+      {
+        nodeId: state.currentNodeId,
+        prompt: node.prompt,
+        choiceLabel: 'Ne rien faire (laisser évoluer)',
+        feedback,
+        quality: state.scenario.severity === 'mild' ? 'neutral' : 'bad',
         timeSec: elapsedSec
       }
     ]
