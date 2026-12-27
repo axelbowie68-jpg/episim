@@ -30,9 +30,25 @@ export default function ChildBuilder({
   return (
     <section className={`builder-card ${introMode ? 'intro-builder' : ''}`}>
       <div className="builder-header">
-        <div>
-          <h2>
-            {introMode
+  <div>
+    <h2>
+      {introMode
+        ? "Bienvenue sur Épi'Sim V8 — Crée ton enfant fictif pour commencer"
+        : 'Menu de création — Profil enfant fictif'}
+    </h2>
+    <p className="muted">
+      {introMode
+        ? 'Choisis les paramètres de l’enfant fictif (âge, poids, contexte). Ils serviront à adapter les normes médicales, les plans RCP/PLS et les scénarios.'
+        : 'Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle identifiante).'}
+    </p>
+  </div>
+  {ageInfo && (
+    <span className="age-pill">
+      {ageInfo.label} · {ageGroupLabel(ageInfo.ageGroup)}
+    </span>
+  )}
+</div>
+                   {introMode
               ? "Bienvenue sur Épi'Sim V8 – Crée ton enfant fictif pour commencer"}
           </h2>
   {introMode
