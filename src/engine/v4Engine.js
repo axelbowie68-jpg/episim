@@ -1,4 +1,4 @@
-export function createInitialState(scenario, childProfile) {
+export function createInitialState(scenario, childProfile, options = {}) {
   const baseVitals = { ...scenario.initialVitals };
   if (childProfile?.ageInfo?.ageGroup === 'infant') {
     baseVitals.fc = Math.max(baseVitals.fc, 136);
@@ -12,9 +12,26 @@ export function createInitialState(scenario, childProfile) {
     history: [],
     vitalsTimeline: [{ t: 0, ...baseVitals }],
     score: 0,
+    guidedMode: Boolean(options.guidedMode),
     stoppedByEmergency: false,
     emergencyOutcome: null
   };
+}
+
+export function getRecommendedChoiceIndex(node) {
+  if (!node || !Array.isArray(node.choices) || node.choices.length === 0) return -1;
+  const goodIdx = node.choices.findIndex((c) => c.quality === 'good');
+  if (goodIdx >= 0) return goodIdx;
+  let bestIdx = 0;
+  let bestPts = -Infinity;
+  node.choices.forEach((c, idx) => {
+    const pts = c.points || 0;
+    if (pts > bestPts) {
+      bestPts = pts;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
 }
 
 export function stepSimulation(state, choiceIndex, elapsedSec = 0) {
@@ -100,7 +117,7 @@ export function triggerDoNothing(state, elapsedSec = 0) {
 
   const feedback =
     state.scenario.severity === 'mild'
-      ? "Ne rien faire physiquement et observer calmement peut être adapté lors d'une absence brève — pense quand même à chronométrer et noter l'épisode."
+      ? "Ne rien faire physiquement et observer calmement peut être adapté lors d'un épisode bref — pense quand même à chronométrer et noter l'épisode."
       : "Ne rien faire laisse la situation évoluer sans sécurisation ni surveillance : les constantes peuvent se dégrader.";
 
   const nextNodeId = node.choices?.[0]?.nextNodeId || state.currentNodeId;

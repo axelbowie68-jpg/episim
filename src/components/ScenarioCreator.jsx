@@ -18,6 +18,7 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
     const newScenario = {
       id: `custom-${Date.now()}`,
       isCustom: true,
+      category: 'standard',
       space,
       severity,
       levelRequired: 1,
@@ -30,6 +31,7 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
       nodes: {
         step1: {
           prompt: prompt.trim(),
+          guideHint: "Suis le choix recommandé pour sécuriser et chronométrer l'épisode.",
           choices: [
             {
               label: goodChoice.trim() || 'Action adaptée',

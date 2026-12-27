@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SCENARIOS, computeLevelInfo } from './data/scenarios.js';
 import {
   createInitialState,
+  getRecommendedChoiceIndex,
   stepSimulation,
   triggerDoNothing,
   triggerEmergencyCall
@@ -135,8 +136,8 @@ export default function App() {
     }
   };
 
-  const startScenario = (scenario) => {
-    setSimState(createInitialState(scenario, child));
+  const startScenario = (scenario, guidedMode = false) => {
+    setSimState(createInitialState(scenario, child, { guidedMode }));
     setElapsedSec(0);
     setIsRunning(true);
   };
@@ -159,16 +160,22 @@ export default function App() {
     finalizeXpIfEnded(next);
   };
 
-  const filtered = allScenarios
-    .filter((s) => s.space === space)
+  const toggleGuidedMode = () => {
+    setSimState((prev) => (prev ? { ...prev, guidedMode: !prev.guidedMode } : prev));
+  };
+
+  const standardFiltered = allScenarios
+    .filter((s) => s.category !== 'special' && (s.space === space || s.space === 'both'))
     .sort((a, b) => (a.levelRequired || 1) - (b.levelRequired || 1));
+
+  const specialFiltered = allScenarios.filter((s) => s.category === 'special');
 
   return (
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V6</span></h1>
-          <p className="subtitle">Parcours progressif (Absence → Crise tonico-clonique sévère) · Profils & Actions rapides</p>
+          <h1>Épi'Sim <span className="badge">V7</span></h1>
+          <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Mode guidé par l'app</p>
         </div>
         <div className="xp-pill">
           Niveau {levelInfo.level} · {xp} XP
@@ -200,6 +207,9 @@ export default function App() {
             <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>
               Simulations
             </button>
+            <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>
+              Scénarios spéciaux (12)
+            </button>
             <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>
               Créer un enfant
             </button>
@@ -211,14 +221,16 @@ export default function App() {
             </button>
           </nav>
 
-          <div className="space-switch">
-            <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
-              Espace Familles
-            </button>
-            <button className={space === 'pro' ? 'active' : ''} onClick={() => setSpace('pro')}>
-              Espace Professionnels
-            </button>
-          </div>
+          {activeTab !== 'special' && (
+            <div className="space-switch">
+              <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
+                Espace Familles
+              </button>
+              <button className={space === 'pro' ? 'active' : ''} onClick={() => setSpace('pro')}>
+                Espace Professionnels
+              </button>
+            </div>
+          )}
 
           <div className="active-child-banner">
             <span>
@@ -263,7 +275,7 @@ export default function App() {
 
           {activeTab === 'simulations' && (
             <section className="catalog">
-              {filtered.map((sc) => {
+              {standardFiltered.map((sc) => {
                 const locked = !unlockAll && xp < (sc.minXp || 0);
                 return (
                   <article key={sc.id} className={`card ${locked ? 'locked-card' : ''}`}>
@@ -277,16 +289,49 @@ export default function App() {
                         ? `Débloqué à ${sc.minXp} XP (tu as ${xp} XP).`
                         : `Enfant : ${child.name} (${sexLabel(child.sex)}, ${child.ageInfo?.label || '—'}, ${child.weightKg} kg)`}
                     </p>
-                    <button
-                      className="primary-btn"
-                      disabled={locked}
-                      onClick={() => startScenario(sc)}
-                    >
-                      {locked ? `Verrouillé (${sc.minXp} XP requis)` : 'Lancer la simulation'}
-                    </button>
+                    <div className="card-btn-group">
+                      <button
+                        className="primary-btn"
+                        disabled={locked}
+                        onClick={() => startScenario(sc, false)}
+                      >
+                        {locked ? `Verrouillé (${sc.minXp} XP requis)` : 'Lancer'}
+                      </button>
+                      {!locked && (
+                        <button
+                          className="guide-launch-btn"
+                          onClick={() => startScenario(sc, true)}
+                        >
+                          Mode guidé
+                        </button>
+                      )}
+                    </div>
                   </article>
                 );
               })}
+            </section>
+          )}
+
+          {activeTab === 'special' && (
+            <section className="catalog">
+              {specialFiltered.map((sc) => (
+                <article key={sc.id} className="card special-card">
+                  <div className="card-meta">
+                    <span className="tag special-tag">Spécial</span>
+                    <span className="xp-tag">+{sc.xp} XP</span>
+                  </div>
+                  <h2>{sc.title}</h2>
+                  <p className="special-desc">{sc.description}</p>
+                  <div className="card-btn-group">
+                    <button className="primary-btn" onClick={() => startScenario(sc, false)}>
+                      Lancer
+                    </button>
+                    <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>
+                      Mode guidé
+                    </button>
+                  </div>
+                </article>
+              ))}
             </section>
           )}
         </main>
@@ -296,11 +341,21 @@ export default function App() {
             <button className="ghost-btn" onClick={() => { setSimState(null); setIsRunning(false); }}>
               ← Retour au menu
             </button>
-            {!simState.stoppedByEmergency && (
-              <button className="ghost-btn" onClick={() => setIsRunning((r) => !r)}>
-                {isRunning ? 'Pause' : 'Reprendre'}
-              </button>
-            )}
+            <div className="sim-top-right">
+              {!simState.stoppedByEmergency && (
+                <button
+                  className={`ghost-btn ${simState.guidedMode ? 'guide-active-btn' : ''}`}
+                  onClick={toggleGuidedMode}
+                >
+                  {simState.guidedMode ? 'Guidage app : ON' : 'Guidage app : OFF'}
+                </button>
+              )}
+              {!simState.stoppedByEmergency && (
+                <button className="ghost-btn" onClick={() => setIsRunning((r) => !r)}>
+                  {isRunning ? 'Pause' : 'Reprendre'}
+                </button>
+              )}
+            </div>
           </div>
 
           <h2>{simState.scenario.title}</h2>
@@ -333,23 +388,56 @@ export default function App() {
                       </li>
                     ))}
                   </ul>
-                  <button className="primary-btn" onClick={() => startScenario(simState.scenario)}>
-                    Rejouer ce scénario
-                  </button>
+                  <div className="card-btn-group">
+                    <button className="primary-btn" onClick={() => startScenario(simState.scenario, simState.guidedMode)}>
+                      Rejouer ce scénario
+                    </button>
+                    <button className="guide-launch-btn" onClick={() => startScenario(simState.scenario, true)}>
+                      Rejouer en mode guidé
+                    </button>
+                  </div>
                 </section>
               );
             }
 
+            const recommendedIdx = getRecommendedChoiceIndex(node);
+
             return (
               <>
+                {simState.guidedMode && (
+                  <div className="guide-banner">
+                    <div>
+                      <strong>Guide de l'app :</strong>{' '}
+                      {node.guideHint || "Suis l'option recommandée mise en avant ci-dessous."}
+                    </div>
+                    {recommendedIdx >= 0 && (
+                      <button
+                        type="button"
+                        className="guide-apply-btn"
+                        onClick={() => handleChoice(recommendedIdx)}
+                      >
+                        Appliquer le conseil →
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 <section className="node-card">
                   <p className="prompt">{interpolatePrompt(node.prompt, simState.childProfile)}</p>
                   <div className="choices">
-                    {node.choices.map((c, idx) => (
-                      <button key={idx} className="choice-btn" onClick={() => handleChoice(idx)}>
-                        {c.label}
-                      </button>
-                    ))}
+                    {node.choices.map((c, idx) => {
+                      const isRec = simState.guidedMode && idx === recommendedIdx;
+                      return (
+                        <button
+                          key={idx}
+                          className={`choice-btn ${isRec ? 'recommended-choice' : ''}`}
+                          onClick={() => handleChoice(idx)}
+                        >
+                          {isRec && <span className="rec-badge">Recommandé</span>}
+                          {c.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
 
