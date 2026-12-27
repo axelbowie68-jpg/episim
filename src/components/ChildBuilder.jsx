@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { ageGroupLabel, computeAgeFromBirthDate, estimateWeightKg, sexLabel } from '../engine/childProfile.js';
 
 export default function ChildBuilder({
@@ -32,8 +33,7 @@ export default function ChildBuilder({
         <div>
           <h2>
             {introMode
-              ? 'Bienvenue sur Épi'Sim V8 — Crée ton enfant fictif pour commencer'
-              : 'Menu de création — Profil enfant fictif'}
+              ? "Bienvenue sur Épi'Sim V8 – Crée ton enfant fictif pour commencer"}
           </h2>
   {introMode
     ? "Bienvenue sur Épi'Sim V8 – Crée ton enfant fictif pour commencer"
