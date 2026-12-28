@@ -24,7 +24,20 @@
 
     <section id="tab-scenarios" class="panel active">
       <h2>Scénarios de simulation</h2>
-      <div id="scenarios-list" class="cards-grid"></div>
+      <div id="scenarios-list" class="cards-grid">
+        <article class="card">
+          <h3>Crise sévère avec cyanose</h3>
+          <p><strong>Niveau :</strong> Critique</p>
+          <p>Coloration bleutée/violacée des lèvres et du visage, raideur prolongée, respiration irrégulière.</p>
+          <ol>
+            <li>Sécuriser l’environnement et chronométrer dès le début.</li>
+            <li>Ne rien introduire dans la bouche ; desserrer col et vêtements.</li>
+            <li>Appeler le 15 / 112 immédiatement (cyanose marquée ou crise &gt; 5 min).</li>
+            <li>Surveiller la respiration et placer en PLS dès la fin des mouvements si respiration présente.</li>
+            <li>Préparer une prise en charge RCP si absence de respiration efficace.</li>
+          </ol>
+        </article>
+      </div>
     </section>
 
     <section id="tab-plan" class="panel">
@@ -80,7 +93,7 @@
 
   <script src="app.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
