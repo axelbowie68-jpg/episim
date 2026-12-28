@@ -626,3 +626,184 @@ export const SCENARIOS = [
   },
   ...SPECIAL_SCENARIOS
 ];
+
+
+const SYMPTOM_CHECKS = {
+  'absence-lvl1': {
+    options: [
+      'Regard fixe, rupture brève de contact sans secousse',
+      'Raidissement généralisé avec cyanose',
+      'Secousses rythmiques violentes des quatre membres'
+    ],
+    correctIndex: 0,
+    explanation: "L'absence brève se caractérise par un regard fixe et une pause de contact."
+  },
+  'absence-pro-lvl1': {
+    options: [
+      'Arrêt de parole bref et suspension de contact',
+      'Perte de tonus avec chute brutale',
+      'Spasmes en salves du nourrisson'
+    ],
+    correctIndex: 0,
+    explanation: "La suspension brève de contact (absence) se manifeste par un arrêt momentané."
+  },
+  'focale-lvl2': {
+    options: [
+      'Automatismes (mâchonnements, gestes sur les vêtements) et confusion',
+      'Battements rapides des paupières uniquement',
+      'Perte de tonus totale et immédiate'
+    ],
+    correctIndex: 0,
+    explanation: "La crise focale avec confusion associe souvent des automatismes et une absence de réponse."
+  },
+  'tc-famille-lvl3': {
+    options: [
+      'Chute, raidissement puis secousses rythmiques généralisées',
+      'Regard fixe silencieux de 10 secondes',
+      'Battements rapides des paupières isolés'
+    ],
+    correctIndex: 0,
+    explanation: "La crise tonico-clonique généralisée enchaîne phase tonique (raidissement) et clonique (secousses)."
+  },
+  'tc-severe-lvl4': {
+    options: [
+      'Convulsions actives prolongées (> 5 min), inconscience et baisse de SpO₂',
+      'Simple pause de parole sans trouble de conscience',
+      'Petites secousses isolées des doigts'
+    ],
+    correctIndex: 0,
+    explanation: "Une crise tonico-clonique sévère dépassant 5 minutes est une urgence vitale."
+  },
+  'tc-severe-pro-lvl4': {
+    options: [
+      'Crise active prolongée (> 5 min), perte de contact et désaturation (SpO₂ basse)',
+      'Absence typique brève avec reprise immédiate',
+      'Myoclonie palpébrale isolée'
+    ],
+    correctIndex: 0,
+    explanation: "L'état de mal épileptique associe crise persistante > 5 min et risque respiratoire."
+  },
+  'spec-tonique': {
+    options: [
+      'Raidissement soutenu du tronc et des membres avec chute possible',
+      'Secousses très brèves en salves sans raidissement',
+      'Regard fixe bref sans perte de tonus'
+    ],
+    correctIndex: 0,
+    explanation: "La crise tonique se reconnaît à son raidissement musculaire soutenu."
+  },
+  'spec-clonique': {
+    options: [
+      'Secousses rythmiques répétées',
+      'Perte brutale de tonus (affaissement mou)',
+      'Arrêt de parole de quelques secondes'
+    ],
+    correctIndex: 0,
+    explanation: "La crise clonique est marquée par des secousses rythmiques."
+  },
+  'spec-myoclonique': {
+    options: [
+      'Secousses très brèves, isolées ou en salves',
+      'Raidissement prolongé de tout le corps',
+      'Inconscience prolongée > 5 minutes'
+    ],
+    correctIndex: 0,
+    explanation: "Les myoclonies sont des secousses musculaires très brèves."
+  },
+  'spec-atonique': {
+    options: [
+      'Perte brutale du tonus avec affaissement ou chute',
+      'Raidissement intense des membres',
+      'Mâchonnements répétés'
+    ],
+    correctIndex: 0,
+    explanation: "La crise atonique provoque une perte soudaine du tonus musculaire."
+  },
+  'spec-myoclonique-atone': {
+    options: [
+      'Brève secousse suivie d’une perte complète du tonus',
+      'Regard fixe silencieux de 10 secondes',
+      'Battements rapides des paupières'
+    ],
+    correctIndex: 0,
+    explanation: "Elle associe successivement une secousse myoclonique puis un relâchement atone."
+  },
+  'spec-tcm': {
+    options: [
+      'Enchaînement de raidissement, secousses et myoclonies',
+      'Absence typique isolée',
+      'Affaissement mou sans aucune secousse'
+    ],
+    correctIndex: 0,
+    explanation: "La crise tonico-clonique-myoclonique combine ces trois phases."
+  },
+  'spec-spasmes': {
+    options: [
+      'Contractions brèves survenant en salves',
+      'Arrêt brutal de la parole sans mouvement',
+      'Confusion prolongée avec automatismes'
+    ],
+    correctIndex: 0,
+    explanation: "Les spasmes épileptiques se présentent en salves de contractions brèves."
+  },
+  'spec-absence-typique': {
+    options: [
+      'Rupture brutale et brève de la conscience (regard fixe)',
+      'Secousses violentes généralisées',
+      'Perte de tonus avec chute'
+    ],
+    correctIndex: 0,
+    explanation: "L'absence typique débute et se termine brusquement."
+  },
+  'spec-absence-atypique': {
+    options: [
+      'Altération plus progressive et prolongée de la conscience avec baisse de tonus',
+      'Secousse unique d’une fraction de seconde',
+      'Spasmes uniquement au réveil'
+    ],
+    correctIndex: 0,
+    explanation: "L'absence atypique est plus progressive et souvent associée à une baisse de tonus."
+  },
+  'spec-absence-myoclonique': {
+    options: [
+      'Absence associée à des secousses rythmiques des bras',
+      'Regard fixe sans aucun mouvement',
+      'Perte totale de tonus sans secousse'
+    ],
+    correctIndex: 0,
+    explanation: "Elle associe une absence à des secousses myocloniques rythmiques."
+  },
+  'spec-myoclonie-palpebrale': {
+    options: [
+      'Battements rapides des paupières',
+      'Chute brutale avec raidissement du tronc',
+      'Convulsions généralisées > 5 minutes'
+    ],
+    correctIndex: 0,
+    explanation: "La myoclonie palpébrale se caractérise par des battements rapides des paupières."
+  },
+  'spec-non-classee': {
+    options: [
+      'Manifestation atypique ou incomplètement observée',
+      'Uniquement des battements des paupières',
+      'Uniquement une absence typique de 5 secondes'
+    ],
+    correctIndex: 0,
+    explanation: "Une crise non classée présente des signes atypiques ou incomplets à décrire factuellement."
+  }
+};
+
+export function getSymptomCheckForScenario(scenario) {
+  if (!scenario) return null;
+  if (scenario.symptomCheck) return scenario.symptomCheck;
+  if (SYMPTOM_CHECKS[scenario.id]) return SYMPTOM_CHECKS[scenario.id];
+  return {
+    options: [
+      'Manifestations évoquant une crise (à sécuriser et chronométrer)',
+      'Aucun signe particulier, tout est normal',
+      'Fièvre isolée sans aucun trouble neurologique'
+    ],
+    correctIndex: 0,
+    explanation: "En simulation personnalisée, la présence de manifestations suspectes impose sécurité et chronométrage."
+  };
+}

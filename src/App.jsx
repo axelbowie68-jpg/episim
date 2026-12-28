@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SCENARIOS, computeLevelInfo } from './data/scenarios.js';
+import { SCENARIOS, computeLevelInfo, getSymptomCheckForScenario } from './data/scenarios.js';
 import {
   ALERT_5MIN_SEC,
   applyElapsedTick,
@@ -20,6 +20,7 @@ import Monitor from './components/Monitor.jsx';
 import V10Quiz from './components/V10Quiz.jsx';
 import StatsDashboard from './components/StatsDashboard.jsx';
 import VitalsEvolutionChart from './components/VitalsEvolutionChart.jsx';
+import SymptomCheck from './components/SymptomCheck.jsx';
 
 function defaultBirthDateForYears(n) {
   const d = new Date();
@@ -153,6 +154,8 @@ export default function App() {
   const allScenarios = useMemo(() => [...SCENARIOS, ...customScenarios], [customScenarios]);
 
   const [simState, setSimState] = useState(null);
+  const [pendingSymptom, setPendingSymptom] = useState(null);
+  const [lastSymptomBonus, setLastSymptomBonus] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
@@ -239,7 +242,24 @@ export default function App() {
 
   const startScenario = (scenario, guidedMode = false) => {
     recordedRunRef.current = false;
-    setSimState(createInitialState(scenario, child, { guidedMode }));
+    const scWithSymptoms = { ...scenario, symptomCheck: getSymptomCheckForScenario(scenario) };
+    setSimState(null);
+    setIsRunning(false);
+    setElapsedSec(0);
+    setLastSymptomBonus(0);
+    setPendingSymptom({ scenario: scWithSymptoms, guidedMode });
+  };
+
+  const handleSymptomComplete = (bonusXp) => {
+    if (!pendingSymptom) return;
+    if (bonusXp > 0) {
+      const updatedXp = xp + bonusXp;
+      setXp(updatedXp);
+      localStorage.setItem('episim_xp', String(updatedXp));
+    }
+    setLastSymptomBonus(bonusXp);
+    setSimState(createInitialState(pendingSymptom.scenario, child, { guidedMode: pendingSymptom.guidedMode }));
+    setPendingSymptom(null);
     setElapsedSec(0);
     setIsRunning(true);
   };
@@ -308,7 +328,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">V11</span></h1>
+            <h1>Épi'Sim <span className="badge">1.0</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -333,13 +353,22 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V11</span></h1>
-          <p className="subtitle">Pièges V10/V11 · Stats · Courbes BPM/SpO₂/FR · Seuils 5 min & 10 min</p>
+          <h1>Épi'Sim <span className="badge">1.0</span></h1>
+          <p className="subtitle">Question symptômes (+5 XP) · Pièges · Stats · Courbes BPM/SpO₂/FR · Seuils 5 min & 10 min</p>
         </div>
         <div className="xp-pill">Niveau {levelInfo.level} · {xp} XP</div>
       </header>
 
-      {!simState ? (
+      {pendingSymptom ? (
+        <main className="sim-layout">
+          <div className="sim-top">
+            <button className="ghost-btn" onClick={() => setPendingSymptom(null)}>← Retour au menu</button>
+          </div>
+          <h2>{pendingSymptom.scenario.title}</h2>
+          <p className="muted">{child.name} · {child.ageInfo?.label} · {child.weightKg} kg</p>
+          <SymptomCheck scenario={pendingSymptom.scenario} childProfile={child} onComplete={handleSymptomComplete} />
+        </main>
+      ) : !simState ? (
         <main>
           <div className="xp-progress-card">
             <div className="xp-progress-top">
@@ -498,7 +527,7 @@ export default function App() {
                   <h3>{title}</h3>
                   <p className="summary">{summary}</p>
                   <p className="score">
-                    Score : {simState.score} pts · Temps consommé : <strong>{elapsedSec}s</strong>
+                    Score : {simState.score} pts · Bonus symptômes : <strong>+{lastSymptomBonus} XP</strong> · Temps consommé : <strong>{elapsedSec}s</strong>
                   </p>
 
                   <VitalsEvolutionChart timeline={simState.vitalsTimeline} history={simState.history} />
