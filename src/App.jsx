@@ -166,6 +166,45 @@ export default function App() {
     setIsRunning(true);
   };
 
+  const getNextScenario = (currentScenario) => {
+    if (!currentScenario) return null;
+    if (currentScenario.category === 'special') {
+      const specials = allScenarios.filter((s) => s.category === 'special');
+      const idx = specials.findIndex((s) => s.id === currentScenario.id);
+      if (idx >= 0 && idx + 1 < specials.length) {
+        return specials[idx + 1];
+      }
+      return specials[0] || null;
+    }
+
+    const pool = allScenarios
+      .filter((s) => s.category !== 'special' && (s.space === space || s.space === 'both'))
+      .sort((a, b) => (a.levelRequired || 1) - (b.levelRequired || 1));
+
+    const idx = pool.findIndex((s) => s.id === currentScenario.id);
+    if (idx >= 0 && idx + 1 < pool.length) {
+      return pool[idx + 1];
+    }
+    return pool[0] || null;
+  };
+
+  const handleNextScenario = () => {
+    const nextScenario = getNextScenario(simState?.scenario);
+    if (!nextScenario) {
+      setSimState(null);
+      setIsRunning(false);
+      return;
+    }
+    const isLocked = !unlockAll && xp < (nextScenario.minXp || 0);
+    if (isLocked) {
+      setSimState(null);
+      setIsRunning(false);
+      setActiveTab(nextScenario.category === 'special' ? 'special' : 'simulations');
+      return;
+    }
+    startScenario(nextScenario, simState.guidedMode);
+  };
+
   const handleChoice = (idx) => {
     const next = stepSimulation(simState, idx, elapsedSec);
     setSimState(next);
@@ -199,7 +238,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">V9.1</span></h1>
+            <h1>Épi'Sim <span className="badge">V9.2</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer le simulateur</p>
           </div>
         </header>
@@ -224,7 +263,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V9.1</span></h1>
+          <h1>Épi'Sim <span className="badge">V9.2</span></h1>
           <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Normes, RCP & PLS · Avis</p>
         </div>
         <div className="xp-pill">
@@ -455,7 +494,10 @@ export default function App() {
                     ))}
                   </ul>
                   <div className="card-btn-group">
-                    <button className="primary-btn" onClick={() => startScenario(simState.scenario, simState.guidedMode)}>
+                    <button className="primary-btn" onClick={handleNextScenario}>
+                      Scénario suivant →
+                    </button>
+                    <button className="secondary-btn" onClick={() => startScenario(simState.scenario, simState.guidedMode)}>
                       Rejouer ce scénario
                     </button>
                     <button className="guide-launch-btn" onClick={() => startScenario(simState.scenario, true)}>

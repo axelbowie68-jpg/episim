@@ -111,7 +111,7 @@ export function triggerDoNothing(state, elapsedSec = 0) {
   const nextVitals = {
     fc: Math.min(210, state.vitals.fc + (isSevere ? 12 : 2)),
     fr: Math.max(8, state.vitals.fr - (isSevere ? 3 : 0)),
-    spo2: Math.max(70, state.vitals.spo2 - (isSevere ? 5 : 0)),
+    spo2: Math.max(70, Math.min(100, state.vitals.spo2 - (isSevere ? 5 : 0))),
     consciousness: state.vitals.consciousness
   };
 

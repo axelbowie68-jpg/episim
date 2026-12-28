@@ -19,7 +19,7 @@ function buildSpecialScenario({
   title,
   description,
   severity = 'moderate',
-  xp = 130,
+  xp = 140,
   vitals,
   step1Prompt,
   step1Good,
@@ -31,9 +31,15 @@ function buildSpecialScenario({
   step2GoodFeedback,
   step2Bad,
   step2BadFeedback,
+  step3Prompt,
+  step3Good,
+  step3GoodFeedback,
+  step3Bad,
+  step3BadFeedback,
   guideHint1,
   guideHint2,
-  guideHint3
+  guideHint3,
+  guideHint4
 }) {
   return {
     id,
@@ -57,7 +63,7 @@ function buildSpecialScenario({
             label: step1Good,
             nextNodeId: 'step2',
             delta: { fc: -4, fr: 0, spo2: 1 },
-            points: 40,
+            points: 35,
             quality: 'good',
             feedback: step1GoodFeedback
           },
@@ -79,7 +85,7 @@ function buildSpecialScenario({
             label: step2Good || "Vérifier la respiration, la coloration et rechercher un éventuel traumatisme ou signe de gravité",
             nextNodeId: 'step3',
             delta: { fc: -4, fr: 0, spo2: 1 },
-            points: 30,
+            points: 35,
             quality: 'good',
             feedback: step2GoodFeedback || "Exact : le bilan respiratoire et traumatique guide la suite de la prise en charge."
           },
@@ -94,8 +100,30 @@ function buildSpecialScenario({
         ]
       },
       step3: {
-        prompt: "L'épisode diminue ou se termine pour {name} ({context}). Quelle suite donner ?",
-        guideHint: guideHint3 || "Rassure l'enfant, consigne la durée exacte et transmets les informations utiles au médecin ou aux secours.",
+        prompt: step3Prompt || "Question contexte / PAI : si {name} ({ageLabel}) a un dossier ou un antécédent connu, que vérifies-tu en complément ?",
+        guideHint: guideHint3 || "Vérifie le PAI / protocole prescrit, les éventuels facteurs déclenchants et le seuil d'alerte.",
+        choices: [
+          {
+            label: step3Good || "Vérifier le PAI / protocole de secours, les facteurs déclenchants (fièvre, sommeil) et la durée totale",
+            nextNodeId: 'step4',
+            delta: { fc: -2, fr: 0, spo2: 0 },
+            points: 30,
+            quality: 'good',
+            feedback: step3GoodFeedback || "Très bien : le protocole et les facteurs déclenchants orientent la décision."
+          },
+          {
+            label: step3Bad || "Ignorer l'heure de début et le contexte de l'épisode",
+            nextNodeId: 'end_warn',
+            delta: { fc: 4, fr: -1, spo2: -1 },
+            points: 0,
+            quality: 'bad',
+            feedback: step3BadFeedback || "La durée et le contexte sont indispensables pour l'évaluation médicale."
+          }
+        ]
+      },
+      step4: {
+        prompt: "L'épisode diminue ou se termine pour {name} ({context}). Quelle transmission et suite donner ?",
+        guideHint: guideHint4 || "Rassure l'enfant, consigne la durée exacte et transmets les informations utiles au médecin ou aux secours.",
         choices: [
           {
             label: "Surveiller la récupération, noter la durée/description et transmettre au médecin",
@@ -118,11 +146,11 @@ function buildSpecialScenario({
       },
       end_ok: {
         terminal: true,
-        summary: `Scénario spécial « ${title} » maîtrisé : repérage clinique, sécurité et suivi adaptés.`
+        summary: `Scénario spécial « ${title} » maîtrisé : repérage clinique, sécurité, contexte et suivi adaptés.`
       },
       end_warn: {
         terminal: true,
-        summary: `Débriefing « ${title} » : sécuriser l'enfant, chronométrer et éviter toute contrainte physique.`
+        summary: `Débriefing « ${title} » : sécuriser l'enfant, chronométrer, vérifier le bilan/PAI et éviter toute contrainte physique.`
       }
     }
   };
@@ -134,7 +162,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Tonique',
     description: 'Raidissement soutenu, souvent axial, avec chute possible',
     severity: 'moderate',
-    xp: 140,
+    xp: 150,
     vitals: { fc: 120, fr: 22, spo2: 96, consciousness: 'Raidissement soutenu' },
     step1Prompt: "Pendant un moment en contexte {context}, {name} ({ageLabel}) se fige brutalement : son tronc et ses membres se raidissent et l'équilibre est menacé.",
     step1Good: "Amortir la chute, protéger la tête, dégager les obstacles et chronométrer",
@@ -147,7 +175,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Clonique',
     description: 'Secousses rythmiques répétées',
     severity: 'moderate',
-    xp: 140,
+    xp: 150,
     vitals: { fc: 122, fr: 24, spo2: 96, consciousness: 'Secousses rythmiques' },
     step1Prompt: "Sous tes yeux ({context}), {name} ({ageLabel}) est pris de secousses rythmiques et régulières qui ne s'arrêtent pas à l'appel de son prénom.",
     step1Good: "Sécuriser l'espace, ne pas bloquer les secousses et chronométrer",
@@ -160,7 +188,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Myoclonique',
     description: 'Secousses très brèves, isolées ou en salves, conscience généralement préservée',
     severity: 'mild',
-    xp: 120,
+    xp: 130,
     vitals: { fc: 102, fr: 20, spo2: 99, consciousness: 'Préservée' },
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) enchaîne de très brèves secousses des épaules et des bras, comme des sursauts en salves, tout en restant conscient.",
     step1Good: "Écarter les objets fragiles/chauds à proximité, rassurer et noter la fréquence",
@@ -173,7 +201,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Atonique',
     description: 'Perte brutale du tonus, avec chute possible',
     severity: 'moderate',
-    xp: 140,
+    xp: 150,
     vitals: { fc: 112, fr: 22, spo2: 97, consciousness: 'Perte brutale de tonus' },
     step1Prompt: "Lors d'une activité ({context}), {name} ({ageLabel}) présente une rupture brutale du tonus postural, s'affaisse vers l'avant et cesse brièvement de répondre à l'appel.",
     step1Good: "Protéger immédiatement la tête, vérifier l'absence de traumatisme et chronométrer",
@@ -191,7 +219,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Myoclonique-atone',
     description: 'Secousse suivie d’une perte du tonus',
     severity: 'moderate',
-    xp: 150,
+    xp: 160,
     vitals: { fc: 116, fr: 22, spo2: 97, consciousness: 'Secousse puis affaissement' },
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente d'abord une secousse brève et soudaine, immédiatement suivie d'un relâchement complet du corps vers l'avant.",
     step1Good: "Sécuriser la chute, protéger la tête et noter l'enchaînement des signes",
@@ -204,7 +232,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Tonico-clonique-myoclonique',
     description: 'Association successive de ces manifestations',
     severity: 'severe',
-    xp: 180,
+    xp: 190,
     vitals: { fc: 132, fr: 26, spo2: 94, consciousness: 'Altérée' },
     step1Prompt: "Situé en contexte {context}, {name} ({ageLabel}) enchaîne successivement un raidissement, des secousses rythmiques puis de brèves myoclonies.",
     step1Good: "Dégager l'espace, protéger la tête, lancer le chronomètre et préparer l'alerte si > 5 min",
@@ -217,7 +245,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Spasmes épileptiques',
     description: 'Contractions brèves en flexion, extension ou mixte, souvent en salves',
     severity: 'moderate',
-    xp: 160,
+    xp: 170,
     vitals: { fc: 124, fr: 28, spo2: 97, consciousness: 'Salves brèves' },
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente plusieurs contractions brèves en flexion, regroupées en salves rapprochées.",
     step1Good: "Sécuriser sur une surface basse, noter l'heure/nombre de spasmes et filmer si possible pour le médecin",
@@ -230,7 +258,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Absence typique',
     description: 'Rupture brutale et brève de la conscience, regard fixe, début et fin nets',
     severity: 'mild',
-    xp: 110,
+    xp: 120,
     vitals: { fc: 96, fr: 20, spo2: 99, consciousness: 'Rupture brève (début/fin nets)' },
     step1Prompt: "Au milieu d'une conversation ({context}), {name} ({ageLabel}) s'interrompt net, fixe le vide quelques secondes sans réagir puis reprend son geste exactement où il l'avait laissé.",
     step1Good: "Rester calme, tester doucement l'appel de son prénom et noter la durée",
@@ -243,7 +271,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Absence atypique',
     description: 'Altération de la conscience plus progressive et plus prolongée, souvent avec modifications du tonus',
     severity: 'moderate',
-    xp: 140,
+    xp: 150,
     vitals: { fc: 102, fr: 20, spo2: 98, consciousness: 'Altération progressive' },
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) devient progressivement absent au regard avec un léger affaissement de la tête et du tonus.",
     step1Good: "Assurer l'assise/sécurité, chronométrer et noter la modification du tonus",
@@ -256,7 +284,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Absence myoclonique',
     description: 'Absence associée à des secousses rythmiques',
     severity: 'moderate',
-    xp: 140,
+    xp: 150,
     vitals: { fc: 106, fr: 21, spo2: 98, consciousness: 'Absence + secousses rythmiques' },
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) ne répond plus tout en présentant des secousses rythmiques des bras qui accompagnent son regard fixe.",
     step1Good: "Accompagner en position sûre, dégager autour des bras et chronométrer",
@@ -269,7 +297,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Myoclonie palpébrale',
     description: 'Battements rapides des paupières, parfois avec révulsion oculaire',
     severity: 'mild',
-    xp: 120,
+    xp: 130,
     vitals: { fc: 98, fr: 20, spo2: 99, consciousness: 'Battements rapides des paupières' },
     step1Prompt: "Alors qu'il est en contexte {context}, {name} ({ageLabel}) présente soudain des battements rapides des paupières avec une légère révulsion des yeux vers le haut.",
     step1Good: "Observer sans brusquer, noter les facteurs déclenchants (lumière, fatigue) et la durée",
@@ -282,7 +310,7 @@ export const SPECIAL_SCENARIOS = [
     title: 'Crise motrice ou non motrice non classée',
     description: 'Manifestation atypique ou incomplètement observée ne rentrant pas dans une catégorie précise',
     severity: 'moderate',
-    xp: 150,
+    xp: 160,
     vitals: { fc: 110, fr: 22, spo2: 97, consciousness: 'Manifestation non classée' },
     step1Prompt: "En contexte {context}, un témoin t'alerte : {name} ({ageLabel}) traverse un épisode inhabituel difficile à classer (début non vu ou signes mixtes).",
     step1Good: "Sécuriser, chronométrer et décrire factuellement chaque signe observé sans interpréter",
@@ -301,7 +329,7 @@ export const SCENARIOS = [
     minXp: 0,
     severity: 'mild',
     difficulty: 'Niveau 1 · Débutant',
-    xp: 100,
+    xp: 110,
     title: '1. Épisode d’absence brève',
     startNodeId: 'observe',
     initialVitals: { fc: 96, fr: 20, spo2: 99, consciousness: 'Regard fixe (10 s)' },
@@ -315,7 +343,7 @@ export const SCENARIOS = [
             nextNodeId: 'follow_up',
             delta: { fc: 0, fr: 0, spo2: 0 },
             consciousness: 'Alerte',
-            points: 50,
+            points: 40,
             quality: 'good',
             feedback: "Bon réflexe : l'absence est brève, il faut documenter l'épisode."
           },
@@ -344,9 +372,9 @@ export const SCENARIOS = [
         choices: [
           {
             label: "La durée exacte, le contexte (fatigue, lumière, activité) et la reprise immédiate",
-            nextNodeId: 'end_ok',
+            nextNodeId: 'context_check',
             delta: { fc: 0, fr: 0, spo2: 0 },
-            points: 50,
+            points: 35,
             quality: 'good',
             feedback: "Parfait : ces détails aident fortement le diagnostic médical."
           },
@@ -360,13 +388,35 @@ export const SCENARIOS = [
           }
         ]
       },
+      context_check: {
+        prompt: "Si ces absences se répètent à l'école ou en {context}, quelle mesure est pertinente ?",
+        guideHint: "Propose un suivi pédiatrique / neuropédiatrique et un échange avec l'équipe éducative.",
+        choices: [
+          {
+            label: "Programmer une consultation médicale et informer l'équipe encadrante pour surveiller la fréquence",
+            nextNodeId: 'end_ok',
+            delta: { fc: 0, fr: 0, spo2: 0 },
+            points: 35,
+            quality: 'good',
+            feedback: "Excellent suivi : le partage d'observations améliore le repérage."
+          },
+          {
+            label: "Attendre plusieurs mois sans rien signaler",
+            nextNodeId: 'end_warn',
+            delta: { fc: 0, fr: 0, spo2: 0 },
+            points: 0,
+            quality: 'bad',
+            feedback: "Un suivi médical est conseillé dès que des absences se répètent."
+          }
+        ]
+      },
       end_ok: {
         terminal: true,
-        summary: "Niveau 1 maîtrisé : repérage calme d'une absence et transmission complète des informations utiles."
+        summary: "Niveau 1 maîtrisé : repérage calme d'une absence, suivi et transmission complète."
       },
       end_warn: {
         terminal: true,
-        summary: "Débriefing : rester calme, observer et noter la durée pour en parler au médecin."
+        summary: "Débriefing : rester calme, observer, noter la durée et signaler au médecin."
       }
     }
   },
@@ -378,7 +428,7 @@ export const SCENARIOS = [
     minXp: 0,
     severity: 'mild',
     difficulty: 'Niveau 1 · Débutant',
-    xp: 120,
+    xp: 130,
     title: '1. Suspension brève de contact (Pro)',
     startNodeId: 'eval',
     initialVitals: { fc: 98, fr: 20, spo2: 99, consciousness: 'Pause comportementale' },
@@ -392,7 +442,7 @@ export const SCENARIOS = [
             nextNodeId: 'trace',
             delta: { fc: 0, fr: 0, spo2: 0 },
             consciousness: 'Alerte',
-            points: 50,
+            points: 45,
             quality: 'good',
             feedback: "Bonne caractérisation clinique d'une absence."
           },
@@ -414,7 +464,7 @@ export const SCENARIOS = [
             label: "Fréquence des épisodes, facteurs déclenchants (sommeil, hyperpnée, lumière) et antécédents",
             nextNodeId: 'end_ok',
             delta: { fc: 0, fr: 0, spo2: 0 },
-            points: 50,
+            points: 55,
             quality: 'good',
             feedback: "Excellent recueil clinique complet."
           }
@@ -432,7 +482,7 @@ export const SCENARIOS = [
     minXp: 150,
     severity: 'moderate',
     difficulty: 'Niveau 2 · Intermédiaire',
-    xp: 150,
+    xp: 160,
     title: '2. Crise focale avec confusion',
     startNodeId: 'step1',
     initialVitals: { fc: 108, fr: 22, spo2: 98, consciousness: 'Confus / automatismes' },
@@ -445,7 +495,7 @@ export const SCENARIOS = [
             label: "Écarter les obstacles, rester à côté et chronométrer sans le bloquer",
             nextNodeId: 'step2',
             delta: { fc: -4, fr: 0, spo2: 0 },
-            points: 50,
+            points: 45,
             quality: 'good',
             feedback: "Parfait : on accompagne en sécurité sans contraindre."
           },
@@ -465,10 +515,10 @@ export const SCENARIOS = [
         choices: [
           {
             label: "Le rassurer au calme, surveiller la respiration et noter l'heure de fin",
-            nextNodeId: 'end_ok',
+            nextNodeId: 'step3',
             delta: { fc: -6, fr: -2, spo2: 1 },
             consciousness: 'Fatigué mais alerte',
-            points: 50,
+            points: 45,
             quality: 'good',
             feedback: "Très bien : phase post-critique gérée avec calme."
           },
@@ -479,6 +529,20 @@ export const SCENARIOS = [
             points: 0,
             quality: 'bad',
             feedback: "Risque de fausse route et de chute tant que la vigilance n'est pas revenue."
+          }
+        ]
+      },
+      step3: {
+        prompt: "Une fois {name} pleinement réveillé, quelle vérification est importante pour la suite ?",
+        guideHint: "Vérifie l'absence de blessure et la présence d'un PAI / protocole.",
+        choices: [
+          {
+            label: "Vérifier l'absence de traumatisme, consulter le PAI si connu et informer les proches",
+            nextNodeId: 'end_ok',
+            delta: { fc: -2, fr: 0, spo2: 0 },
+            points: 35,
+            quality: 'good',
+            feedback: "Parfait : suivi complet et sécurisé."
           }
         ]
       },
@@ -494,7 +558,7 @@ export const SCENARIOS = [
     minXp: 350,
     severity: 'moderate',
     difficulty: 'Niveau 3 · Confirmé',
-    xp: 200,
+    xp: 210,
     title: '3. Crise tonico-clonique généralisée',
     startNodeId: 'secure',
     initialVitals: { fc: 122, fr: 24, spo2: 96, consciousness: 'Inconscient' },
@@ -507,7 +571,7 @@ export const SCENARIOS = [
             label: "Écarter les objets, protéger la tête et lancer le chronomètre",
             nextNodeId: 'timer_check',
             delta: { fc: 2, fr: -2, spo2: -1 },
-            points: 50,
+            points: 45,
             quality: 'good',
             feedback: "Excellent réflexe : sécurité et chronométrage prioritaires."
           },
@@ -535,10 +599,10 @@ export const SCENARIOS = [
         choices: [
           {
             label: "Placer en position latérale de sécurité (PLS) et surveiller la respiration",
-            nextNodeId: 'end_ok',
+            nextNodeId: 'pai_check',
             delta: { fc: -12, fr: 0, spo2: 2 },
             consciousness: 'Somnolent (post-critique)',
-            points: 50,
+            points: 45,
             quality: 'good',
             feedback: "Parfait : la PLS protège les voies aériennes."
           },
@@ -549,6 +613,20 @@ export const SCENARIOS = [
             points: 0,
             quality: 'bad',
             feedback: "Risque de fausse route avant réveil complet."
+          }
+        ]
+      },
+      pai_check: {
+        prompt: "Pendant la surveillance en PLS, que contrôles-tu concernant le dossier de {name} ?",
+        guideHint: "Vérifie le PAI / traitement de secours prescrit et prépare le bilan pour le 15 / 112 si besoin.",
+        choices: [
+          {
+            label: "Vérifier le PAI / traitement de secours prescrit et noter l'heure de fin des secousses",
+            nextNodeId: 'end_ok',
+            delta: { fc: -4, fr: 0, spo2: 1 },
+            points: 35,
+            quality: 'good',
+            feedback: "Très bien : contrôle du protocole et traçabilité complète."
           }
         ]
       },
@@ -564,7 +642,7 @@ export const SCENARIOS = [
     minXp: 600,
     severity: 'severe',
     difficulty: 'Niveau 4 · Sévère',
-    xp: 250,
+    xp: 260,
     title: '4. Crise tonico-clonique sévère (> 5 min)',
     startNodeId: 't0',
     initialVitals: { fc: 138, fr: 28, spo2: 92, consciousness: 'Inconscient (crise active)' },
@@ -618,7 +696,7 @@ export const SCENARIOS = [
     minXp: 600,
     severity: 'severe',
     difficulty: 'Niveau 4 · Sévère (Pro)',
-    xp: 250,
+    xp: 260,
     title: '4. État de mal épileptique (Pro)',
     startNodeId: 't0',
     initialVitals: { fc: 142, fr: 30, spo2: 91, consciousness: 'Perte de contact prolongée' },
