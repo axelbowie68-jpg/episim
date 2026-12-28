@@ -263,3 +263,123 @@ input, select, textarea { background: #0f172a; color: var(--text); border: 1px s
 .emergency-treatments {
   border-color: #7f1d1d;
 }
+
+/* ===== 1.5 Alpha ===== */
+.chrono-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  background: #0b1220;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.speed-btn {
+  background: #1e293b;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.speed-btn.active {
+  background: var(--accent);
+  color: #064e3b;
+  border-color: var(--accent);
+}
+.chrono-hint {
+  font-size: 0.8rem;
+  margin-left: auto;
+}
+.rescue-btn {
+  background: #0c4a6e;
+  color: #e0f2fe;
+  border: 1px solid var(--info);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+.patient-state-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+}
+.patient-state-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  background: #334155;
+  color: #e2e8f0;
+}
+.patient-state-pill.state-normal { background: #064e3b; color: #6ee7b7; }
+.patient-state-pill.state-absence { background: #3b0764; color: #c4b5fd; }
+.patient-state-pill.state-crise { background: #7f1d1d; color: #fecaca; }
+.patient-state-pill.state-cyanose { background: #1e3a8a; color: #93c5fd; }
+.patient-state-pill.state-pls { background: #0c4a6e; color: #7dd3fc; }
+.patient-state-pill.state-post_critique { background: #451a03; color: #fcd34d; }
+
+.space-tips-card {
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.space-tips-card h4 {
+  margin: 0 0 8px;
+  color: var(--info);
+  font-size: 0.95rem;
+}
+.space-tips-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.call-game-card {
+  border-color: var(--info);
+}
+.call-game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.call-game-header h3 { margin: 0; }
+.call-feedback {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.call-feedback.ok { background: #064e3b; color: #6ee7b7; }
+.call-feedback.ko { background: #7f1d1d; color: #fecaca; }
+
+.lock-box {
+  background: #451a03;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lock-box p { margin: 0; color: #fef3c7; font-size: 0.88rem; }

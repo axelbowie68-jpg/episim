@@ -21,8 +21,11 @@ import V10Quiz from './components/V10Quiz.jsx';
 import StatsDashboard from './components/StatsDashboard.jsx';
 import VitalsEvolutionChart from './components/VitalsEvolutionChart.jsx';
 import Logo from './components/Logo.jsx';
-import { buildVariant, getLock, registerAttempt, formatTime } from './engine/v12Engine.js';
+import { buildVariant, getLock, registerAttempt, formatTime, unlockViaReflex } from './engine/v12Engine.js';
 import SymptomCheck from './components/SymptomCheck.jsx';
+import EmergencyCallGame from './components/EmergencyCallGame.jsx';
+import { derivePatientState } from './engine/patientState.js';
+import { buildSpaceDebriefTips, emergencyDoseHint } from './engine/spaceFeedback.js';
 
 function defaultBirthDateForYears(n) {
   const d = new Date();
@@ -160,6 +163,11 @@ export default function App() {
   const [lastSymptomBonus, setLastSymptomBonus] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
+  const [timeScale, setTimeScale] = useState(1);
+  const [rescueGiven, setRescueGiven] = useState(false);
+  const [showCallGame, setShowCallGame] = useState(false);
+  const [callGameDone, setCallGameDone] = useState(false);
+  const [callGameResult, setCallGameResult] = useState(null);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
   const recordedRunRef = useRef(false);
   const [, setClock] = useState(0);
@@ -229,6 +237,7 @@ export default function App() {
       return;
     }
 
+    const tickMs = Math.max(50, Math.round(1000 / timeScale));
     const id = setInterval(() => {
       setElapsedSec((prevSec) => {
         const nextSec = prevSec + 1;
@@ -242,10 +251,10 @@ export default function App() {
         });
         return nextSec;
       });
-    }, 1000);
+    }, tickMs);
 
     return () => clearInterval(id);
-  }, [isRunning, simState]);
+  }, [isRunning, simState, timeScale]);
 
   const startScenario = (scenario, guidedMode = false) => {
     scenario = allScenarios.find((s) => s.id === scenario.id) || scenario;
@@ -260,6 +269,11 @@ export default function App() {
     setSimState(null);
     setIsRunning(false);
     setElapsedSec(0);
+    setTimeScale(1);
+    setRescueGiven(false);
+    setShowCallGame(false);
+    setCallGameDone(false);
+    setCallGameResult(null);
     setLastSymptomBonus(0);
     setPendingSymptom({ scenario: scWithSymptoms, guidedMode });
   };
@@ -347,7 +361,7 @@ export default function App() {
       </div>
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.4</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.5α</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -375,8 +389,8 @@ export default function App() {
       </div>
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.4</span></h1>
-          <p className="subtitle">Simulation pédagogique · Symptômes · Rangs · Traitements · Pièges · Stats · Courbes</p>
+          <h1><Logo />Épi'Sim <span className="badge">1.5α</span></h1>
+          <p className="subtitle">1.5 Alpha · Chrono ×5/×10 · Appel 15/112 · Espaces Familles/Pro · État patient</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
       </header>
@@ -468,7 +482,21 @@ export default function App() {
                     <div className="card-meta"><span className="tag">{sc.difficulty}</span><span className="xp-tag">+{sc.xp} XP</span></div>
                     <h2>{sc.title}</h2>
                     <p>{locked ? `Débloqué à ${sc.minXp} XP.` : `Enfant : ${child.name} (${child.weightKg} kg)`}</p>
-                    {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
+                    {getLock(sc.id).remainingMs > 0 && (
+                      <div className="lock-box">
+                        <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>
+                        <button
+                          type="button"
+                          className="secondary-btn"
+                          onClick={() => {
+                            unlockViaReflex(sc.id);
+                            setClock((c) => c + 1);
+                          }}
+                        >
+                          Lire la fiche réflexe → déblocage accéléré (2 min)
+                        </button>
+                      </div>
+                    )}
                     <div className="card-btn-group">
                       <button className="primary-btn" disabled={locked} onClick={() => startScenario(sc, false)}>
                         {locked ? `Verrouillé (${sc.minXp} XP)` : 'Lancer'}
@@ -490,7 +518,21 @@ export default function App() {
                   <div className="card-meta"><span className="tag special-tag">Spécial</span><span className="xp-tag">+{sc.xp} XP</span></div>
                   <h2>{sc.title}</h2>
                   <p className="special-desc">{sc.description}</p>
-                  {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
+                  {getLock(sc.id).remainingMs > 0 && (
+                      <div className="lock-box">
+                        <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>
+                        <button
+                          type="button"
+                          className="secondary-btn"
+                          onClick={() => {
+                            unlockViaReflex(sc.id);
+                            setClock((c) => c + 1);
+                          }}
+                        >
+                          Lire la fiche réflexe → déblocage accéléré (2 min)
+                        </button>
+                      </div>
+                    )}
                   <div className="card-btn-group">
                     <button className="primary-btn" onClick={() => startScenario(sc, false)}>Lancer</button>
                     <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>Mode guidé</button>
@@ -527,7 +569,52 @@ export default function App() {
           <h2>{simState.scenario.title}</h2>
           <p className="muted">{simState.childProfile.name} · {simState.childProfile.ageInfo?.label} · {simState.childProfile.weightKg} kg</p>
 
-          <Monitor vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
+          <Monitor
+            vitals={simState.vitals}
+            elapsedSec={elapsedSec}
+            isRunning={isRunning}
+            timeScale={timeScale}
+            onTimeScaleChange={setTimeScale}
+            patientState={derivePatientState(simState.vitals, {
+              stoppedByEmergency: simState.stoppedByEmergency,
+              failedByTimeout: simState.failedByTimeout,
+              alert5MinTriggered: simState.alert5MinTriggered,
+              inPls: rescueGiven && simState.vitals?.consciousness?.toLowerCase?.().includes('pls')
+            })}
+            onGiveRescue={() => {
+              if (rescueGiven) return;
+              setRescueGiven(true);
+              const dose = emergencyDoseHint(simState.childProfile?.weightKg);
+              setSimState((curr) => {
+                if (!curr) return curr;
+                return {
+                  ...curr,
+                  history: [
+                    ...curr.history,
+                    {
+                      nodeId: curr.currentNodeId,
+                      prompt: 'Traitement de secours',
+                      choiceLabel: `${dose.drug} ${dose.dose}`,
+                      feedback: `Traitement de secours simulé (${dose.note})`,
+                      quality: 'good',
+                      timeSec: elapsedSec,
+                      spentSec: 0
+                    }
+                  ],
+                  score: curr.score + 15,
+                  vitalsTimeline: [
+                    ...curr.vitalsTimeline,
+                    {
+                      t: elapsedSec,
+                      ...curr.vitals,
+                      decision: `Secours : ${dose.drug} ${dose.dose}`,
+                      quality: 'good'
+                    }
+                  ]
+                };
+              });
+            }}
+          />
 
           {(() => {
             const isEmergencyStop = simState.stoppedByEmergency;
@@ -546,13 +633,78 @@ export default function App() {
                 ? simState.emergencyOutcome.summary
                 : node.summary;
 
+              const needsCallGame =
+                (isEmergencyStop || isTimeoutFail || elapsedSec >= ALERT_5MIN_SEC || simState.scenario?.severity === 'severe') &&
+                !callGameDone;
+              const spaceTips = buildSpaceDebriefTips(space, {
+                elapsedSec,
+                alert5Min: simState.alert5MinTriggered || elapsedSec >= ALERT_5MIN_SEC,
+                firstSeizure: !simState.childProfile?.knownEpilepsy,
+                emergency: isEmergencyStop
+              });
+
+              if (needsCallGame && !showCallGame) {
+                return (
+                  <section className="debrief-card">
+                    <h3>{title}</h3>
+                    <p className="summary">{summary}</p>
+                    <p className="score">
+                      Score : {simState.score} pts · Bonus symptômes : <strong>+{lastSymptomBonus} XP</strong> · Temps : <strong>{elapsedSec}s</strong>
+                      {rescueGiven ? ' · Traitement de secours donné' : ''}
+                    </p>
+                    <p className="muted">Avant le débriefing complet, structure ton appel au régulateur.</p>
+                    <button type="button" className="primary-btn" onClick={() => setShowCallGame(true)}>
+                      Commencer l’appel 15 / 112 →
+                    </button>
+                  </section>
+                );
+              }
+
+              if (showCallGame && !callGameDone) {
+                return (
+                  <EmergencyCallGame
+                    child={simState.childProfile}
+                    elapsedSec={elapsedSec}
+                    context={{
+                      space,
+                      rescueGiven,
+                      inPls: Boolean(simState.vitals?.consciousness?.toLowerCase?.().includes('pls')),
+                      spo2Low: (simState.vitals?.spo2 || 100) < 92
+                    }}
+                    onComplete={(result) => {
+                      setCallGameResult(result);
+                      setCallGameDone(true);
+                      setShowCallGame(false);
+                      if (result.score >= 4) {
+                        setSimState((curr) => (curr ? { ...curr, score: curr.score + 25 } : curr));
+                      }
+                    }}
+                  />
+                );
+              }
+
               return (
                 <section className="debrief-card">
                   <h3>{title}</h3>
                   <p className="summary">{summary}</p>
                   <p className="score">
                     Score : {simState.score} pts · Bonus symptômes : <strong>+{lastSymptomBonus} XP</strong> · Temps consommé : <strong>{elapsedSec}s</strong>
+                    {rescueGiven ? ' · Secours médicamenteux simulé' : ''}
+                    {callGameResult ? ` · Appel 15/112 : ${callGameResult.score}/${callGameResult.max}` : ''}
                   </p>
+
+                  <div className="space-tips-card">
+                    <h4>{spaceTips.title}</h4>
+                    <ul>
+                      {spaceTips.tips.map((t, i) => (
+                        <li key={i}>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {callGameResult && (
+                    <p className="muted">Mini-jeu appel 15/112 terminé : {callGameResult.score}/{callGameResult.max} infos correctes.</p>
+                  )}
 
                   <VitalsEvolutionChart timeline={simState.vitalsTimeline} history={simState.history} />
                   <ActionPlanCard plan={buildActionPlan(simState.childProfile, space)} />

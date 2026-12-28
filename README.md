@@ -1,30 +1,26 @@
-# Épi'Sim 1.4
+# Épi'Sim 1.5 Alpha
 
-Version **1.4** du simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
+Simulateur pédagogique d’épilepsie de l’enfant — **version Alpha**.
 
-## Nouveautés 1.4
+## Nouveautés 1.5 Alpha
 
-- **Bandeau juridique fixe** : rappel permanent « Outil de simulation / formation — En cas de crise réelle, appelez le 15 / 112 » sur la page d’accueil et l’écran d’onboarding, pour éviter toute confusion avec une situation d’urgence réelle.
-- **Formulaire enfant responsive** : les 4 champs principaux (Prénom, Sexe, Date de naissance, Poids) s’empilent proprement en colonne unique sur petit écran (téléphone).
-- **Liste des traitements** : traitements de fond et traitements d’urgence possibles (repères pédagogiques), consultable dans l’onglet **Normes, RCP & PLS**.
-
-## Nouveautés antérieures (1.3)
-
-- Sélection multiple sur la question symptômes (+5 XP bonus indépendant).
-- Système de rangs évolutifs.
-- 10 scénarios avancés (niveaux 5 à 14).
-- Pièges aléatoires, rotation au replay, blocage 30 min après 3 essais.
-- Chronomètre, stats, courbes BPM / SpO₂ / FR, alerte 5 min / échec 10 min.
+- **Chronomètre accélérable** : boutons `×1` / `×5` / `×10` pendant la simulation pour atteindre le seuil 5 min sans attendre en temps réel.
+- **Traitement de secours selon le poids** : bouton sur le moniteur (dose pédagogique midazolam buccal adaptée au poids de l’enfant actif).
+- **Mini-jeu « Appel au 15 / 112 (/ 144) »** : en fin de crise prolongée / première crise / appel secours, structurer l’appel (âge-poids → durée → antécédents → traitement → respiration).
+- **Retours différenciés Familles / Professionnels** : tips de débriefing adaptés (PAI & isolement côté Pro ; sécurisation, film de crise, calme côté Familles).
+- **État patient propre** (`normal | absence | crise | cyanose | pls | post_critique`) — base architecture pour la future 2.0.
+- **Blocage 30 min assoupli** : lecture de la « fiche réflexe » réduit le cooldown à 2 minutes.
+- **Onglet Avis** aligné (titre 1.5 Alpha + catégories à jour).
 
 ## Installation
 
 ```bash
-unzip EpiSim-1.4-complet.zip
-cd episim-1.4
+unzip EpiSim-1.5-alpha-complet.zip
+cd episim-1.5-alpha
 npm install
 npm run dev
 ```
 
 ## Avertissement
 
-Épi'Sim est un **outil de simulation et de formation**. En cas de crise réelle, appelez immédiatement le **15** ou le **112**.
+Outil de **simulation / formation** uniquement. En cas de crise réelle, appelez le **15** ou le **112**.

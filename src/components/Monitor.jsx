@@ -1,7 +1,16 @@
 import React from 'react';
 import { ALERT_5MIN_SEC, FAIL_10MIN_SEC } from '../engine/v4Engine.js';
+import { patientStateLabel } from '../engine/patientState.js';
 
-export default function Monitor({ vitals, elapsedSec, isRunning }) {
+export default function Monitor({
+  vitals,
+  elapsedSec,
+  isRunning,
+  timeScale = 1,
+  onTimeScaleChange,
+  patientState = 'normal',
+  onGiveRescue
+}) {
   const formatTime = (s) => {
     const mins = String(Math.floor(s / 60)).padStart(2, '0');
     const secs = String(s % 60).padStart(2, '0');
@@ -9,27 +18,63 @@ export default function Monitor({ vitals, elapsedSec, isRunning }) {
   };
 
   const remainingToFail = Math.max(0, FAIL_10MIN_SEC - elapsedSec);
+  const remainingToAlert = Math.max(0, ALERT_5MIN_SEC - elapsedSec);
   const isAlert = elapsedSec >= ALERT_5MIN_SEC;
 
   return (
     <div className={`monitor-card ${isAlert ? 'monitor-alert' : ''}`}>
       <div className="monitor-header">
-        <span>Moniteur illustratif · Seuil alerte 05:00 · Échec critique 10:00 (reste {formatTime(remainingToFail)})</span>
+        <span>
+          Moniteur · Alerte 05:00 · Échec 10:00 (reste {formatTime(remainingToFail)})
+        </span>
         <span className="timer">{formatTime(elapsedSec)}</span>
+      </div>
+
+      <div className="chrono-controls">
+        <span className="muted">Vitesse simulation :</span>
+        {[1, 5, 10].map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={`speed-btn ${timeScale === s ? 'active' : ''}`}
+            onClick={() => onTimeScaleChange?.(s)}
+          >
+            ×{s}
+          </button>
+        ))}
+        {!isAlert && (
+          <span className="muted chrono-hint">Prochaine alerte dans {formatTime(remainingToAlert)}</span>
+        )}
+        {typeof onGiveRescue === 'function' && (
+          <button type="button" className="rescue-btn" onClick={onGiveRescue}>
+            Donner traitement de secours (selon poids)
+          </button>
+        )}
+      </div>
+
+      <div className="patient-state-row">
+        <span className="label">État patient</span>
+        <span className={`patient-state-pill state-${patientState}`}>{patientStateLabel(patientState)}</span>
       </div>
 
       <div className="vitals-grid">
         <div className="vital-box vital-fc">
           <span className="label">FC (BPM)</span>
-          <span className="value">{vitals.fc} <small>bpm</small></span>
+          <span className="value">
+            {vitals.fc} <small>bpm</small>
+          </span>
         </div>
         <div className="vital-box vital-fr">
           <span className="label">Respiration (FR)</span>
-          <span className="value">{vitals.fr} <small>/min</small></span>
+          <span className="value">
+            {vitals.fr} <small>/min</small>
+          </span>
         </div>
         <div className="vital-box vital-spo2">
           <span className="label">SpO₂</span>
-          <span className="value">{vitals.spo2} <small>%</small></span>
+          <span className="value">
+            {vitals.spo2} <small>%</small>
+          </span>
         </div>
         <div className="vital-box vital-cons">
           <span className="label">Conscience</span>
