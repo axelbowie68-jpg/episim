@@ -20,6 +20,8 @@ import Monitor from './components/Monitor.jsx';
 import V10Quiz from './components/V10Quiz.jsx';
 import StatsDashboard from './components/StatsDashboard.jsx';
 import VitalsEvolutionChart from './components/VitalsEvolutionChart.jsx';
+import Logo from './components/Logo.jsx';
+import { buildVariant, getLock, registerAttempt, formatTime } from './engine/v12Engine.js';
 import SymptomCheck from './components/SymptomCheck.jsx';
 
 function defaultBirthDateForYears(n) {
@@ -160,6 +162,11 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
   const recordedRunRef = useRef(false);
+  const [, setClock] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setClock((c) => c + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const levelInfo = useMemo(() => computeLevelInfo(xp), [xp]);
 
@@ -241,6 +248,13 @@ export default function App() {
   }, [isRunning, simState]);
 
   const startScenario = (scenario, guidedMode = false) => {
+    scenario = allScenarios.find((s) => s.id === scenario.id) || scenario;
+    if (getLock(scenario.id).remainingMs > 0) {
+      setSimState(null);
+      setIsRunning(false);
+      setActiveTab(scenario.category === 'special' ? 'special' : 'simulations');
+      return;
+    }
     recordedRunRef.current = false;
     const scWithSymptoms = { ...scenario, symptomCheck: getSymptomCheckForScenario(scenario) };
     setSimState(null);
@@ -258,7 +272,9 @@ export default function App() {
       localStorage.setItem('episim_xp', String(updatedXp));
     }
     setLastSymptomBonus(bonusXp);
-    setSimState(createInitialState(pendingSymptom.scenario, child, { guidedMode: pendingSymptom.guidedMode }));
+    const variant = buildVariant(pendingSymptom.scenario);
+    setSimState(createInitialState(variant, child, { guidedMode: pendingSymptom.guidedMode }));
+    registerAttempt(pendingSymptom.scenario.id, variant.used);
     setPendingSymptom(null);
     setElapsedSec(0);
     setIsRunning(true);
@@ -328,7 +344,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">1.0.1</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.2</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -353,7 +369,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">1.0.1</span></h1>
+          <h1><Logo />Épi'Sim <span className="badge">1.2</span></h1>
           <p className="subtitle">Symptômes multi-choix (+5 XP) · Rangs évolutifs · 10 scénarios N5–N14 · Pièges · Stats · Courbes</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
@@ -446,6 +462,7 @@ export default function App() {
                     <div className="card-meta"><span className="tag">{sc.difficulty}</span><span className="xp-tag">+{sc.xp} XP</span></div>
                     <h2>{sc.title}</h2>
                     <p>{locked ? `Débloqué à ${sc.minXp} XP.` : `Enfant : ${child.name} (${child.weightKg} kg)`}</p>
+                    {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
                     <div className="card-btn-group">
                       <button className="primary-btn" disabled={locked} onClick={() => startScenario(sc, false)}>
                         {locked ? `Verrouillé (${sc.minXp} XP)` : 'Lancer'}
@@ -467,6 +484,7 @@ export default function App() {
                   <div className="card-meta"><span className="tag special-tag">Spécial</span><span className="xp-tag">+{sc.xp} XP</span></div>
                   <h2>{sc.title}</h2>
                   <p className="special-desc">{sc.description}</p>
+                  {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
                   <div className="card-btn-group">
                     <button className="primary-btn" onClick={() => startScenario(sc, false)}>Lancer</button>
                     <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>Mode guidé</button>

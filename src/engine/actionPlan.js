@@ -40,8 +40,24 @@ export function buildActionPlan(child, space = 'family') {
   };
 
   const base = byGroup[ageGroup] || byGroup.toddler;
+  const syn = child?.syndrome === 'other' ? child.customSyndrome || 'Autre syndrome' : child?.syndrome;
+  const synSteps = !syn ? [] : [
+    `${syn} : suivre le protocole personnalisé du médecin (PAI).`,
+    ...(syn === 'Syndrome de Dravet'
+      ? ['Dravet : surveiller fièvre et chaleur ; certains antiépileptiques sont déconseillés, se référer au protocole.']
+      : [])
+  ];
+
   return {
     ...base,
+    title: syn ? `${base.title} · ${syn}` : base.title,
+    steps: [...base.steps, ...synSteps],
+    levels: [
+      'Niveaux 1–2 : repérer, noter l’heure et décrire.',
+      'Niveaux 3–4 : protéger, chronométrer, position latérale, alerte à 5 min.',
+      'Niveaux 5–8 : adapter au lieu (école, nuit, eau, fièvre).',
+      'Niveaux 9–14 : salves, traumatisme, détresse respiratoire, coordination des secours.'
+    ],
     spaceNote: space === 'pro' ? base.proFocus : `Repère : ${weightText} (donnée fictive de simulation).`
   };
 }

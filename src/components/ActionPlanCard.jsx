@@ -13,6 +13,8 @@ export default function ActionPlanCard({ plan }) {
           <li key={i}>{step}</li>
         ))}
       </ol>
+      <h4>Progression par niveau</h4>
+      <ul>{(plan.levels || []).map((l) => <li key={l}>{l}</li>)}</ul>
       <p className="plan-footer">{plan.spaceNote}</p>
     </section>
   );

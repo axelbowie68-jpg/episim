@@ -102,6 +102,22 @@ export default function ChildBuilder({
           Contexte
           <input type="text" value={child.context} onChange={(e) => updateField({ context: e.target.value })} />
         </label>
+        <label>
+          Syndrome
+          <select value={child.syndrome || ''} onChange={(e) => updateField({ syndrome: e.target.value })}>
+            <option value="">Aucun précisé</option>
+            <option value="Syndrome de Dravet">Syndrome de Dravet</option>
+            <option value="Syndrome de Lennox-Gastaut">Syndrome de Lennox-Gastaut</option>
+            <option value="Syndrome de West">Syndrome de West</option>
+            <option value="other">Autre syndrome</option>
+          </select>
+        </label>
+        {child.syndrome === 'other' && (
+          <label>
+            Nom du syndrome
+            <input type="text" value={child.customSyndrome || ''} onChange={(e) => updateField({ customSyndrome: e.target.value })} />
+          </label>
+        )}
         <label className="checkbox-row">
           <input type="checkbox" checked={child.knownEpilepsy} onChange={(e) => updateField({ knownEpilepsy: e.target.checked })} />
           Épilepsie connue (protocole / PAI)
