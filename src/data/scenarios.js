@@ -316,6 +316,259 @@ export const SPECIAL_SCENARIOS = [
   })
 ];
 
+export const ADVANCED_SCENARIOS = [
+  {
+    id: 'adv-ecole-lvl5',
+    category: 'standard',
+    space: 'both',
+    levelRequired: 5,
+    minXp: 900,
+    severity: 'moderate',
+    difficulty: 'Niveau 5 · Avancé',
+    xp: 280,
+    title: '5. Crise en salle de classe (PAI)',
+    startNodeId: 'step1',
+    initialVitals: { fc: 118, fr: 24, spo2: 96, consciousness: 'Confus / automatismes' },
+    nodes: {
+      step1: {
+        prompt: "En classe ({context}), {name} ({ageLabel}) présente une rupture de contact avec automatismes. Un élève veut filmer.",
+        guideHint: "Sécurise la zone, protège la dignité de l'enfant et applique le PAI.",
+        choices: [
+          { label: "Éloigner les camarades, sécuriser l'espace, chronométrer et consulter le PAI", nextNodeId: 'end_ok', delta: { fc: -6, fr: -2, spo2: 1 }, points: 80, quality: 'good', feedback: "Parfait : sécurité, dignité et protocole respectés." },
+          { label: "Laisser les élèves autour et ne pas chronométrer (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : agitation et perte de repère temporel." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 5 réussi : gestion scolaire maîtrisée." },
+      end_warn: { terminal: true, summary: "Échec Niveau 5." }
+    }
+  },
+  {
+    id: 'adv-nuit-lvl6',
+    category: 'standard',
+    space: 'family',
+    levelRequired: 6,
+    minXp: 1250,
+    severity: 'moderate',
+    difficulty: 'Niveau 6 · Avancé',
+    xp: 300,
+    title: '6. Crise nocturne dans le lit',
+    startNodeId: 'step1',
+    initialVitals: { fc: 124, fr: 22, spo2: 95, consciousness: 'Secousses nocturnes' },
+    nodes: {
+      step1: {
+        prompt: "En pleine nuit, {name} ({ageLabel}) convulse dans son lit près du mur.",
+        guideHint: "Allume une lumière douce, protège la tête contre le mur/barreaux et chronomètre.",
+        choices: [
+          { label: "Protéger la tête avec un coussin plat, écarter les couvertures épaisses et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 80, quality: 'good', feedback: "Excellent réflexe nocturne." },
+          { label: "Couvrir le visage pour calmer l'enfant (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: -4, spo2: -6 }, points: 0, quality: 'bad', feedback: "Piège grave : risque d'étouffement." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 6 réussi : sécurité nocturne assurée." },
+      end_warn: { terminal: true, summary: "Échec Niveau 6." }
+    }
+  },
+  {
+    id: 'adv-piscine-lvl7',
+    category: 'standard',
+    space: 'both',
+    levelRequired: 7,
+    minXp: 1650,
+    severity: 'severe',
+    difficulty: 'Niveau 7 · Avancé',
+    xp: 320,
+    title: '7. Crise au bord d’un bassin / piscine',
+    startNodeId: 'step1',
+    initialVitals: { fc: 132, fr: 26, spo2: 93, consciousness: 'Inconscient dans l’eau' },
+    nodes: {
+      step1: {
+        prompt: "URGENCE ({context}) : {name} ({ageLabel}) débute une crise dans l'eau peu profonde.",
+        guideHint: "Maintiens immédiatement la tête hors de l'eau et fais alerter le 15 / 112.",
+        choices: [
+          { label: "Maintenir la tête hors de l'eau, sortir prudemment et appeler le 15 / 112", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Réflexe vital face au risque de noyade." },
+          { label: "Attendre la fin des secousses dans l'eau (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -8, spo2: -10 }, points: -30, quality: 'bad', feedback: "Piège critique : danger immédiat de noyade." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 7 réussi : risque aquatique maîtrisé." },
+      end_warn: { terminal: true, summary: "Échec Niveau 7." }
+    }
+  },
+  {
+    id: 'adv-febrile-lvl8',
+    category: 'standard',
+    space: 'family',
+    levelRequired: 8,
+    minXp: 2100,
+    severity: 'moderate',
+    difficulty: 'Niveau 8 · Avancé',
+    xp: 340,
+    title: '8. Convulsion fébrile complexe',
+    startNodeId: 'step1',
+    initialVitals: { fc: 142, fr: 30, spo2: 95, consciousness: 'Fièvre élevée + secousses' },
+    nodes: {
+      step1: {
+        prompt: "Avec 39,8 °C, {name} ({ageLabel}) convulse depuis 4 minutes.",
+        guideHint: "Découvre légèrement, chronomètre et prépare l'appel au 15 / 112.",
+        choices: [
+          { label: "Sécuriser, découvrir légèrement, noter la température/durée et alerter le 15", nextNodeId: 'end_ok', delta: { fc: -10, fr: -3, spo2: 2 }, points: 90, quality: 'good', feedback: "Prise en charge adaptée d'une crise fébrile." },
+          { label: "Plonger immédiatement dans un bain glacé (piège)", nextNodeId: 'end_warn', delta: { fc: 16, fr: 4, spo2: -4 }, points: 0, quality: 'bad', feedback: "Piège : le bain glacé est dangereux pendant une crise." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 8 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 8." }
+    }
+  },
+  {
+    id: 'adv-salves-lvl9',
+    category: 'standard',
+    space: 'pro',
+    levelRequired: 9,
+    minXp: 2600,
+    severity: 'severe',
+    difficulty: 'Niveau 9 · Expert',
+    xp: 360,
+    title: '9. Crises en salves rapprochées',
+    startNodeId: 'step1',
+    initialVitals: { fc: 138, fr: 28, spo2: 92, consciousness: 'Récupération incomplète' },
+    nodes: {
+      step1: {
+        prompt: "En 15 minutes, {name} ({ageLabel}, {weightKg} kg) fait 3 crises sans reprise complète de conscience entre elles.",
+        guideHint: "Des crises répétées sans réveil complet imposent un appel immédiat au 15 / 112.",
+        choices: [
+          { label: "Alerter immédiatement le 15 / 112, surveiller SpO₂/FR et appliquer le protocole", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Parfait : menace d'état de mal reconnue." },
+          { label: "Attendre une 4e crise avant d'alerter (piège)", nextNodeId: 'end_warn', delta: { fc: 18, fr: -6, spo2: -7 }, points: -20, quality: 'bad', feedback: "Piège critique : retard d'alerte." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 9 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 9." }
+    }
+  },
+  {
+    id: 'adv-trauma-lvl10',
+    category: 'standard',
+    space: 'both',
+    levelRequired: 10,
+    minXp: 3150,
+    severity: 'severe',
+    difficulty: 'Niveau 10 · Expert',
+    xp: 380,
+    title: '10. Chute avec traumatisme crânien',
+    startNodeId: 'step1',
+    initialVitals: { fc: 130, fr: 24, spo2: 94, consciousness: 'Somnolent post-chute' },
+    nodes: {
+      step1: {
+        prompt: "Après une crise atonique, {name} ({ageLabel}) s'est cogné la tête sur le sol dur.",
+        guideHint: "Immobilise l'axe tête-cou-tronc si suspicion de trauma et appelle le 15 / 112.",
+        choices: [
+          { label: "Protéger l'axe tête-cou-tronc, surveiller la conscience et appeler le 15 / 112", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 100, quality: 'good', feedback: "Très bonne gestion traumatique." },
+          { label: "Le relever brusquement pour le remettre assis (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: 3, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : risque d'aggravation d'une lésion." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 10 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 10." }
+    }
+  },
+  {
+    id: 'adv-transport-lvl11',
+    category: 'standard',
+    space: 'family',
+    levelRequired: 11,
+    minXp: 3750,
+    severity: 'moderate',
+    difficulty: 'Niveau 11 · Expert',
+    xp: 400,
+    title: '11. Crise dans un transport en commun',
+    startNodeId: 'step1',
+    initialVitals: { fc: 126, fr: 25, spo2: 96, consciousness: 'Confus / secousses' },
+    nodes: {
+      step1: {
+        prompt: "Dans le bus/train, {name} ({ageLabel}) commence une crise tonico-clonique.",
+        guideHint: "Sécurise au sol entre les sièges, préviens le conducteur/contrôleur et chronomètre.",
+        choices: [
+          { label: "Installer au sol en protégeant la tête, dégager l'allée, alerter le personnel et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -2, spo2: 1 }, points: 90, quality: 'good', feedback: "Coordination exemplaire en mobilité." },
+          { label: "Tenter de descendre immédiatement en le portant pendant les secousses (piège)", nextNodeId: 'end_warn', delta: { fc: 12, fr: 2, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : danger de chute grave." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 11 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 11." }
+    }
+  },
+  {
+    id: 'adv-detresse-lvl12',
+    category: 'standard',
+    space: 'pro',
+    levelRequired: 12,
+    minXp: 4400,
+    severity: 'severe',
+    difficulty: 'Niveau 12 · Maître',
+    xp: 420,
+    title: '12. Détresse respiratoire post-critique',
+    startNodeId: 'step1',
+    initialVitals: { fc: 146, fr: 10, spo2: 88, consciousness: 'Inconscient / gasp' },
+    nodes: {
+      step1: {
+        prompt: "Après une longue crise, {name} ({ageLabel}) ne respire presque plus (FR 10, SpO₂ 88 %).",
+        guideHint: "Libère les voies aériennes, alerte immédiatement le 15 / 112 et prépare la RCP si absence de respiration normale.",
+        choices: [
+          { label: "Libérer les voies aériennes, alerter le 15 / 112 et préparer la RCP", nextNodeId: 'end_ok', delta: { fc: -10, fr: 6, spo2: 6 }, points: 110, quality: 'good', feedback: "Réaction vitale maîtrisée." },
+          { label: "Laisser en position assise sans surveillance (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -4, spo2: -8 }, points: -30, quality: 'bad', feedback: "Piège vital." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 12 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 12." }
+    }
+  },
+  {
+    id: 'adv-public-lvl13',
+    category: 'standard',
+    space: 'both',
+    levelRequired: 13,
+    minXp: 5100,
+    severity: 'moderate',
+    difficulty: 'Niveau 13 · Maître',
+    xp: 450,
+    title: '13. Crise en milieu public / foule',
+    startNodeId: 'step1',
+    initialVitals: { fc: 128, fr: 24, spo2: 96, consciousness: 'Inconscient / secousses' },
+    nodes: {
+      step1: {
+        prompt: "Au centre commercial, une foule s'agglutine autour de {name} ({ageLabel}) qui convulse.",
+        guideHint: "Désigne une personne pour appeler le 15 / 112 et une autre pour écarter la foule.",
+        choices: [
+          { label: "Protéger la tête, demander à un témoin précis d'appeler le 15 et écarter la foule", nextNodeId: 'end_ok', delta: { fc: -10, fr: -2, spo2: 2 }, points: 110, quality: 'good', feedback: "Excellente répartition des rôles." },
+          { label: "Crier « quelqu'un appelle » sans désigner personne (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : effet témoin, personne n'appelle." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 13 réussi." },
+      end_warn: { terminal: true, summary: "Échec Niveau 13." }
+    }
+  },
+  {
+    id: 'adv-double-lvl14',
+    category: 'standard',
+    space: 'pro',
+    levelRequired: 14,
+    minXp: 5900,
+    severity: 'severe',
+    difficulty: 'Niveau 14 · Légende',
+    xp: 500,
+    title: '14. Double urgence (état de mal + cyanose)',
+    startNodeId: 'step1',
+    initialVitals: { fc: 152, fr: 12, spo2: 86, consciousness: 'Inconscient / cyanose' },
+    nodes: {
+      step1: {
+        prompt: "ULTIME ÉPREUVE : {name} ({ageLabel}, {weightKg} kg) est en état de mal avec cyanose marquée (SpO₂ 86 %).",
+        guideHint: "Alerte SAMU immédiate, sécurisation ABC et protocole d'urgence complet.",
+        choices: [
+          { label: "Activer immédiatement SAMU / 15, sécuriser les voies aériennes et suivre le protocole complet", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 150, quality: 'good', feedback: "Maîtrise complète de l'urgence critique !" },
+          { label: "Temporiser sans oxygène ni alerte (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -5, spo2: -8 }, points: -40, quality: 'bad', feedback: "Piège fatal." }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Niveau 14 réussi — Rang Commandant Urgences !" },
+      end_warn: { terminal: true, summary: "Échec Niveau 14." }
+    }
+  }
+];
+
 export const SCENARIOS = [
   {
     id: 'absence-lvl1',
@@ -639,259 +892,6 @@ export const SCENARIOS = [
 ];
 
 
-
-export const ADVANCED_SCENARIOS = [
-  {
-    id: 'adv-ecole-lvl5',
-    category: 'standard',
-    space: 'both',
-    levelRequired: 5,
-    minXp: 900,
-    severity: 'moderate',
-    difficulty: 'Niveau 5 · Avancé',
-    xp: 280,
-    title: '5. Crise en salle de classe (PAI)',
-    startNodeId: 'step1',
-    initialVitals: { fc: 118, fr: 24, spo2: 96, consciousness: 'Confus / automatismes' },
-    nodes: {
-      step1: {
-        prompt: "En classe ({context}), {name} ({ageLabel}) présente une rupture de contact avec automatismes. Un élève veut filmer.",
-        guideHint: "Sécurise la zone, protège la dignité de l'enfant et applique le PAI.",
-        choices: [
-          { label: "Éloigner les camarades, sécuriser l'espace, chronométrer et consulter le PAI", nextNodeId: 'end_ok', delta: { fc: -6, fr: -2, spo2: 1 }, points: 80, quality: 'good', feedback: "Parfait : sécurité, dignité et protocole respectés." },
-          { label: "Laisser les élèves autour et ne pas chronométrer (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : agitation et perte de repère temporel." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 5 réussi : gestion scolaire maîtrisée." },
-      end_warn: { terminal: true, summary: "Échec Niveau 5." }
-    }
-  },
-  {
-    id: 'adv-nuit-lvl6',
-    category: 'standard',
-    space: 'family',
-    levelRequired: 6,
-    minXp: 1250,
-    severity: 'moderate',
-    difficulty: 'Niveau 6 · Avancé',
-    xp: 300,
-    title: '6. Crise nocturne dans le lit',
-    startNodeId: 'step1',
-    initialVitals: { fc: 124, fr: 22, spo2: 95, consciousness: 'Secousses nocturnes' },
-    nodes: {
-      step1: {
-        prompt: "En pleine nuit, {name} ({ageLabel}) convulse dans son lit près du mur.",
-        guideHint: "Allume une lumière douce, protège la tête contre le mur/barreaux et chronomètre.",
-        choices: [
-          { label: "Protéger la tête avec un coussin plat, écarter les couvertures épaisses et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 80, quality: 'good', feedback: "Excellent réflexe nocturne." },
-          { label: "Couvrir le visage pour calmer l'enfant (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: -4, spo2: -6 }, points: 0, quality: 'bad', feedback: "Piège grave : risque d'étouffement." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 6 réussi : sécurité nocturne assurée." },
-      end_warn: { terminal: true, summary: "Échec Niveau 6." }
-    }
-  },
-  {
-    id: 'adv-piscine-lvl7',
-    category: 'standard',
-    space: 'both',
-    levelRequired: 7,
-    minXp: 1650,
-    severity: 'severe',
-    difficulty: 'Niveau 7 · Avancé',
-    xp: 320,
-    title: '7. Crise au bord d’un bassin / piscine',
-    startNodeId: 'step1',
-    initialVitals: { fc: 132, fr: 26, spo2: 93, consciousness: 'Inconscient dans l’eau' },
-    nodes: {
-      step1: {
-        prompt: "URGENCE ({context}) : {name} ({ageLabel}) débute une crise dans l'eau peu profonde.",
-        guideHint: "Maintiens immédiatement la tête hors de l'eau et fais alerter le 15 / 112.",
-        choices: [
-          { label: "Maintenir la tête hors de l'eau, sortir prudemment et appeler le 15 / 112", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Réflexe vital face au risque de noyade." },
-          { label: "Attendre la fin des secousses dans l'eau (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -8, spo2: -10 }, points: -30, quality: 'bad', feedback: "Piège critique : danger immédiat de noyade." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 7 réussi : risque aquatique maîtrisé." },
-      end_warn: { terminal: true, summary: "Échec Niveau 7." }
-    }
-  },
-  {
-    id: 'adv-febrile-lvl8',
-    category: 'standard',
-    space: 'family',
-    levelRequired: 8,
-    minXp: 2100,
-    severity: 'moderate',
-    difficulty: 'Niveau 8 · Avancé',
-    xp: 340,
-    title: '8. Convulsion fébrile complexe',
-    startNodeId: 'step1',
-    initialVitals: { fc: 142, fr: 30, spo2: 95, consciousness: 'Fièvre élevée + secousses' },
-    nodes: {
-      step1: {
-        prompt: "Avec 39,8 °C, {name} ({ageLabel}) convulse depuis 4 minutes.",
-        guideHint: "Découvre légèrement, chronomètre et prépare l'appel au 15 / 112.",
-        choices: [
-          { label: "Sécuriser, découvrir légèrement, noter la température/durée et alerter le 15", nextNodeId: 'end_ok', delta: { fc: -10, fr: -3, spo2: 2 }, points: 90, quality: 'good', feedback: "Prise en charge adaptée d'une crise fébrile." },
-          { label: "Plonger immédiatement dans un bain glacé (piège)", nextNodeId: 'end_warn', delta: { fc: 16, fr: 4, spo2: -4 }, points: 0, quality: 'bad', feedback: "Piège : le bain glacé est dangereux pendant une crise." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 8 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 8." }
-    }
-  },
-  {
-    id: 'adv-salves-lvl9',
-    category: 'standard',
-    space: 'pro',
-    levelRequired: 9,
-    minXp: 2600,
-    severity: 'severe',
-    difficulty: 'Niveau 9 · Expert',
-    xp: 360,
-    title: '9. Crises en salves rapprochées',
-    startNodeId: 'step1',
-    initialVitals: { fc: 138, fr: 28, spo2: 92, consciousness: 'Récupération incomplète' },
-    nodes: {
-      step1: {
-        prompt: "En 15 minutes, {name} ({ageLabel}, {weightKg} kg) fait 3 crises sans reprise complète de conscience entre elles.",
-        guideHint: "Des crises répétées sans réveil complet imposent un appel immédiat au 15 / 112.",
-        choices: [
-          { label: "Alerter immédiatement le 15 / 112, surveiller SpO₂/FR et appliquer le protocole", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Parfait : menace d'état de mal reconnue." },
-          { label: "Attendre une 4e crise avant d'alerter (piège)", nextNodeId: 'end_warn', delta: { fc: 18, fr: -6, spo2: -7 }, points: -20, quality: 'bad', feedback: "Piège critique : retard d'alerte." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 9 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 9." }
-    }
-  },
-  {
-    id: 'adv-trauma-lvl10',
-    category: 'standard',
-    space: 'both',
-    levelRequired: 10,
-    minXp: 3150,
-    severity: 'severe',
-    difficulty: 'Niveau 10 · Expert',
-    xp: 380,
-    title: '10. Chute avec traumatisme crânien',
-    startNodeId: 'step1',
-    initialVitals: { fc: 130, fr: 24, spo2: 94, consciousness: 'Somnolent post-chute' },
-    nodes: {
-      step1: {
-        prompt: "Après une crise atonique, {name} ({ageLabel}) s'est cogné la tête sur le sol dur.",
-        guideHint: "Immobilise l'axe tête-cou-tronc si suspicion de trauma et appelle le 15 / 112.",
-        choices: [
-          { label: "Protéger l'axe tête-cou-tronc, surveiller la conscience et appeler le 15 / 112", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 100, quality: 'good', feedback: "Très bonne gestion traumatique." },
-          { label: "Le relever brusquement pour le remettre assis (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: 3, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : risque d'aggravation d'une lésion." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 10 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 10." }
-    }
-  },
-  {
-    id: 'adv-transport-lvl11',
-    category: 'standard',
-    space: 'family',
-    levelRequired: 11,
-    minXp: 3750,
-    severity: 'moderate',
-    difficulty: 'Niveau 11 · Expert',
-    xp: 400,
-    title: '11. Crise dans un transport en commun',
-    startNodeId: 'step1',
-    initialVitals: { fc: 126, fr: 25, spo2: 96, consciousness: 'Confus / secousses' },
-    nodes: {
-      step1: {
-        prompt: "Dans le bus/train, {name} ({ageLabel}) commence une crise tonico-clonique.",
-        guideHint: "Sécurise au sol entre les sièges, préviens le conducteur/contrôleur et chronomètre.",
-        choices: [
-          { label: "Installer au sol en protégeant la tête, dégager l'allée, alerter le personnel et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -2, spo2: 1 }, points: 90, quality: 'good', feedback: "Coordination exemplaire en mobilité." },
-          { label: "Tenter de descendre immédiatement en le portant pendant les secousses (piège)", nextNodeId: 'end_warn', delta: { fc: 12, fr: 2, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : danger de chute grave." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 11 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 11." }
-    }
-  },
-  {
-    id: 'adv-detresse-lvl12',
-    category: 'standard',
-    space: 'pro',
-    levelRequired: 12,
-    minXp: 4400,
-    severity: 'severe',
-    difficulty: 'Niveau 12 · Maître',
-    xp: 420,
-    title: '12. Détresse respiratoire post-critique',
-    startNodeId: 'step1',
-    initialVitals: { fc: 146, fr: 10, spo2: 88, consciousness: 'Inconscient / gasp' },
-    nodes: {
-      step1: {
-        prompt: "Après une longue crise, {name} ({ageLabel}) ne respire presque plus (FR 10, SpO₂ 88 %).",
-        guideHint: "Libère les voies aériennes, alerte immédiatement le 15 / 112 et prépare la RCP si absence de respiration normale.",
-        choices: [
-          { label: "Libérer les voies aériennes, alerter le 15 / 112 et préparer la RCP", nextNodeId: 'end_ok', delta: { fc: -10, fr: 6, spo2: 6 }, points: 110, quality: 'good', feedback: "Réaction vitale maîtrisée." },
-          { label: "Laisser en position assise sans surveillance (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -4, spo2: -8 }, points: -30, quality: 'bad', feedback: "Piège vital." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 12 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 12." }
-    }
-  },
-  {
-    id: 'adv-public-lvl13',
-    category: 'standard',
-    space: 'both',
-    levelRequired: 13,
-    minXp: 5100,
-    severity: 'moderate',
-    difficulty: 'Niveau 13 · Maître',
-    xp: 450,
-    title: '13. Crise en milieu public / foule',
-    startNodeId: 'step1',
-    initialVitals: { fc: 128, fr: 24, spo2: 96, consciousness: 'Inconscient / secousses' },
-    nodes: {
-      step1: {
-        prompt: "Au centre commercial, une foule s'agglutine autour de {name} ({ageLabel}) qui convulse.",
-        guideHint: "Désigne une personne pour appeler le 15 / 112 et une autre pour écarter la foule.",
-        choices: [
-          { label: "Protéger la tête, demander à un témoin précis d'appeler le 15 et écarter la foule", nextNodeId: 'end_ok', delta: { fc: -10, fr: -2, spo2: 2 }, points: 110, quality: 'good', feedback: "Excellente répartition des rôles." },
-          { label: "Crier « quelqu'un appelle » sans désigner personne (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : effet témoin, personne n'appelle." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 13 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 13." }
-    }
-  },
-  {
-    id: 'adv-double-lvl14',
-    category: 'standard',
-    space: 'pro',
-    levelRequired: 14,
-    minXp: 5900,
-    severity: 'severe',
-    difficulty: 'Niveau 14 · Légende',
-    xp: 500,
-    title: '14. Double urgence (état de mal + cyanose)',
-    startNodeId: 'step1',
-    initialVitals: { fc: 152, fr: 12, spo2: 86, consciousness: 'Inconscient / cyanose' },
-    nodes: {
-      step1: {
-        prompt: "ULTIME ÉPREUVE : {name} ({ageLabel}, {weightKg} kg) est en état de mal avec cyanose marquée (SpO₂ 86 %).",
-        guideHint: "Alerte SAMU immédiate, sécurisation ABC et protocole d'urgence complet.",
-        choices: [
-          { label: "Activer immédiatement SAMU / 15, sécuriser les voies aériennes et suivre le protocole complet", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 150, quality: 'good', feedback: "Maîtrise complète de l'urgence critique !" },
-          { label: "Temporiser sans oxygène ni alerte (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -5, spo2: -8 }, points: -40, quality: 'bad', feedback: "Piège fatal." }
-        ]
-      },
-      end_ok: { terminal: true, summary: "Niveau 14 réussi — Rang Commandant Urgences !" },
-      end_warn: { terminal: true, summary: "Échec Niveau 14." }
-    }
-  }
-];
 
 const SYMPTOM_CHECKS = {
   'absence-lvl1': {
