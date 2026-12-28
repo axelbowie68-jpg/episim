@@ -1,17 +1,13 @@
-# Épi'Sim 1.7
+# EpiSim 1.8Ω — Package complet
 
-## Nouveautés
+Ce dossier contient une structure de simulation épidémiologique modulaire (modèle SEIR avec paramètre de résistance/atténuation Ω) prête à être exécutée en Python.
 
-- **Thèmes d’affichage** : Clair · Sombre · Daltonien (contraste élevé, bordure et soulignement pour la ligne active).
-- **Tableau des normes pédiatriques** : la tranche d’âge de l’enfant actif est en **gras**, sans surbrillance fluo.
+## Contenu
+- `src/episim.py` : moteur de simulation SEIR-Ω (intégration RK4 / Euler explicite) et export CSV/JSON.
+- `data/config_default.json` : paramètres par défaut du scénario.
+- `docs/MODELE.md` : équations et notes d'utilisation.
 
-## Installation
-
+## Exécution
 ```bash
-unzip EpiSim-1.7-complet.zip
-cd episim-1.7
-npm install
-npm run dev
+python3 src/episim.py --config data/config_default.json --out results.csv
 ```
-
-Outil de simulation / formation — en cas de crise réelle, appelez le **15** / **112**.
