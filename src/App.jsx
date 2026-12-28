@@ -75,6 +75,12 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('simulations');
   const [space, setSpace] = useState('family');
   const [unlockAll, setUnlockAll] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('episim_theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('episim_theme', theme);
+  }, [theme]);
 
   const [savedChildren, setSavedChildren] = useState(() => {
     try {
@@ -361,8 +367,15 @@ export default function App() {
       </div>
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.6</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.7</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
+          </div>
+          <div className="header-right">
+            <div className="theme-switch" role="group" aria-label="Thème d’affichage">
+              <button type="button" className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}>Clair</button>
+              <button type="button" className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}>Sombre</button>
+              <button type="button" className={theme === 'colorblind' ? 'active' : ''} onClick={() => setTheme('colorblind')}>Daltonien</button>
+            </div>
           </div>
         </header>
         <main>
@@ -389,10 +402,17 @@ export default function App() {
       </div>
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.6</span></h1>
-          <p className="subtitle">1.6 · Questions enrichies · Réponses pièges discrètes · Interface neutre</p>
+          <h1><Logo />Épi'Sim <span className="badge">1.7</span></h1>
+          <p className="subtitle">1.7 · Thèmes clair / sombre / daltonien · Normes âge en gras</p>
         </div>
-        <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
+        <div className="header-right">
+          <div className="theme-switch" role="group" aria-label="Thème d’affichage">
+            <button type="button" className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}>Clair</button>
+            <button type="button" className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}>Sombre</button>
+            <button type="button" className={theme === 'colorblind' ? 'active' : ''} onClick={() => setTheme('colorblind')}>Daltonien</button>
+          </div>
+          <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
+        </div>
       </header>
 
       {pendingSymptom ? (

@@ -30,7 +30,7 @@ export default function FeedbackSection({ feedbacks, onAddFeedback, onDeleteFeed
     <section className="builder-card">
       <div className="builder-header">
         <div>
-          <h2>Donner un avis sur Épi'Sim 1.6</h2>
+          <h2>Donner un avis sur Épi'Sim 1.7</h2>
           <p className="muted">Sauvegarde locale dans le navigateur. Merci pour ton retour !</p>
         </div>
         {average && (
