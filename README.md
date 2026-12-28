@@ -1,13 +1,16 @@
-# EpiSim 1.8Ω — Package complet
+# EpiSim 1.9 — Édition Complète
 
-Ce dossier contient une structure de simulation épidémiologique modulaire (modèle SEIR avec paramètre de résistance/atténuation Ω) prête à être exécutée en Python.
+Archive constituée sous `episim-1.9/` avec la même organisation React/Vite que `EpiSim-1.0.1-complet.zip`.
 
 ## Contenu
-- `src/episim.py` : moteur de simulation SEIR-Ω (intégration RK4 / Euler explicite) et export CSV/JSON.
-- `data/config_default.json` : paramètres par défaut du scénario.
-- `docs/MODELE.md` : équations et notes d'utilisation.
+- Carnet de crise virtuel (`src/components/CrisisLog.jsx`)
+- Thème adaptable au système (`Système`, `Clair`, `Sombre`)
+- 5 nouveaux scénarios avec niveaux jusqu'à 99 (`src/data/scenarios.js`)
+- Mini-jeux intégrés (`src/components/MiniGames.jsx`)
+- Rédaction peaufinée sur l'ensemble des composants et guides
 
-## Exécution
+## Démarrage
 ```bash
-python3 src/episim.py --config data/config_default.json --out results.csv
+npm install
+npm run dev
 ```

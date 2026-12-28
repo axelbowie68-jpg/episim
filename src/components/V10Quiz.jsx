@@ -1,97 +1,26 @@
 import React, { useState } from 'react';
-
 const QUESTIONS = [
-  {
-    q: "Lorsqu'un épisode commence, quelle information faut-il relever en premier ?",
-    a: ["L'heure de début", "La couleur préférée de l'enfant", "Attendre la fin pour estimer la durée"],
-    correct: 0,
-    why: "Chronométrer dès le début permet de transmettre une durée fiable (repères 5 min et 10 min)."
-  },
-  {
-    q: "Pendant un épisode, quelle attitude générale est la plus adaptée ?",
-    a: ["Garder son calme et sécuriser l'environnement", "Maintenir les mouvements de l'enfant", "Faire boire immédiatement"],
-    correct: 0,
-    why: "On protège l'enfant des dangers et on évite toute contention ou liquide pendant la crise."
-  },
-  {
-    q: "Une erreur fréquente consiste à…",
-    a: ["Noter ce qui a été observé", "Supposer que tous les épisodes se ressemblent", "Transmettre la durée"],
-    correct: 1,
-    why: "Les manifestations et consignes varient : il faut observer et suivre le protocole individualisé."
-  },
-  {
-    q: "Après l'épisode, que faut-il faire ?",
-    a: ["Considérer automatiquement que tout est terminé", "Surveiller l'état de l'enfant et transmettre les observations", "Reprendre immédiatement toutes les activités"],
-    correct: 1,
-    why: "La phase post-critique demande une surveillance active (PLS si inconscient qui respire)."
-  },
-  {
-    q: "Si un protocole individualisé (PAI ou consignes médicales) existe…",
-    a: ["On le suit et on vérifie qu'il correspond à la situation", "On le remplace par un conseil trouvé en ligne", "On improvise une dose de médicament"],
-    correct: 0,
-    why: "Le PAI et la prescription médicale encadrent la conduite à tenir."
-  },
-  {
-    q: "À quel seuil de crise convulsive persistante faut-il déclencher l'alerte d'urgence (15 / 112) ?",
-    a: ["5 minutes", "25 minutes", "Uniquement après le réveil complet"],
-    correct: 0,
-    why: "Dans Épi'Sim 1.3, l'alerte d'urgence se déclenche dès 5 minutes (300 s) de crise persistante."
-  }
+  { q: 'À partir de quelle durée de crise faut-il appeler immédiatement les secours (15 / 112) ?', opts: ['30 secondes', '5 minutes', '15 minutes'], ans: 1 },
+  { q: 'Quel est le bon réflexe concernant la bouche pendant une crise convulsive ?', opts: ['Mettre un objet pour éviter la morsure', 'Ne rien mettre dans la bouche', 'Donner de l’eau'], ans: 1 },
+  { q: 'Que faire dès la fin des convulsions ?', opts: ['Placer la personne en PLS', 'La relever immédiatement', 'La laisser seule'], ans: 0 }
 ];
-
-export default function V10Quiz() {
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState(null);
-  const [score, setScore] = useState(0);
-
-  const q = QUESTIONS[index];
-
-  const choose = (i) => {
-    if (selected !== null) return;
-    setSelected(i);
-    if (i === q.correct) setScore((s) => s + 1);
+export default function V10Quiz({ onScore }) {
+  const [idx, setIdx] = useState(0);
+  const [msg, setMsg] = useState('');
+  const q = QUESTIONS[idx];
+  const pick = (i) => {
+    if (i === q.ans) { setMsg('Bonne réponse !'); onScore(1); }
+    else { setMsg(`Réponse attendue : ${q.opts[q.ans]}`); }
+    setIdx((prev) => (prev + 1) % QUESTIONS.length);
   };
-
-  const next = () => {
-    setSelected(null);
-    setIndex((i) => (i + 1) % QUESTIONS.length);
-  };
-
   return (
-    <section className="builder-card">
-      <div className="builder-header">
-        <div>
-          <h2>Quiz & situations 1.6</h2>
-          <p className="muted">Question {index + 1} / {QUESTIONS.length} · Score : {score} / {QUESTIONS.length}</p>
-        </div>
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>Quiz rapide EpiSim 1.9</h3>
+      <p><strong>{q.q}</strong></p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+        {q.opts.map((o, i) => <button key={i} className="btn" onClick={() => pick(i)}>{o}</button>)}
       </div>
-
-      <p className="prompt" style={{ marginTop: 12 }}>{q.q}</p>
-      <div className="choices">
-        {q.a.map((opt, i) => {
-          let cls = 'choice-btn';
-          if (selected !== null) {
-            if (i === q.correct) cls += ' recommended-choice';
-            else if (i === selected) cls += ' trap-choice';
-          }
-          return (
-            <button key={i} className={cls} onClick={() => choose(i)}>
-              {opt}
-            </button>
-          );
-        })}
-      </div>
-
-      {selected !== null && (
-        <div className="guide-banner" style={{ marginTop: 14 }}>
-          <div>
-            <strong>{selected === q.correct ? 'Bonne réponse !' : 'À revoir'}</strong> {q.why}
-          </div>
-          <button type="button" className="guide-apply-btn" onClick={next}>
-            Question suivante →
-          </button>
-        </div>
-      )}
-    </section>
+      {msg && <p style={{ fontWeight: 600, marginBottom: 0 }}>{msg}</p>}
+    </div>
   );
 }
