@@ -328,7 +328,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">1.0</span></h1>
+            <h1>Épi'Sim <span className="badge">1.0.1</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -353,10 +353,10 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">1.0</span></h1>
-          <p className="subtitle">Question symptômes (+5 XP) · Pièges · Stats · Courbes BPM/SpO₂/FR · Seuils 5 min & 10 min</p>
+          <h1>Épi'Sim <span className="badge">1.0.1</span></h1>
+          <p className="subtitle">Symptômes multi-choix (+5 XP) · Rangs évolutifs · 10 scénarios N5–N14 · Pièges · Stats · Courbes</p>
         </div>
-        <div className="xp-pill">Niveau {levelInfo.level} · {xp} XP</div>
+        <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
       </header>
 
       {pendingSymptom ? (
@@ -372,7 +372,7 @@ export default function App() {
         <main>
           <div className="xp-progress-card">
             <div className="xp-progress-top">
-              <span><strong>{levelInfo.label}</strong></span>
+              <span><strong>Rang : {levelInfo.rank}</strong> · {levelInfo.label}</span>
               <span className="muted">
                 {levelInfo.next ? `Prochain palier : ${levelInfo.next.minXp} XP` : 'Niveau maximum atteint'}
               </span>
