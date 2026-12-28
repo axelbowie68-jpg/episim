@@ -1151,6 +1151,15 @@ const SYMPTOM_CHECKS = {
     correctIndex: 0,
     explanation: "La myoclonie palpébrale se caractérise par des battements rapides des paupières."
   },
+  'spec-crise-severe-cyanose': {
+    options: [
+      'Coloration bleutée des lèvres (cyanose) avec crise prolongée',
+      'Simple bâillement sans trouble de conscience',
+      'Toux légère isolée sans convulsion'
+    ],
+    correctIndex: 0,
+    explanation: "La cyanose associée à une crise convulsive est un signe de gravité qui impose l'appel immédiat au 15 / 112."
+  },
   'spec-non-classee': {
     options: [
       'Manifestation atypique ou incomplètement observée',

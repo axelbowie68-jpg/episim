@@ -383,3 +383,98 @@ input, select, textarea { background: #0f172a; color: var(--text); border: 1px s
   gap: 8px;
 }
 .lock-box p { margin: 0; color: #fef3c7; font-size: 0.88rem; }
+
+
+/* =========================================================
+   Épi'Sim 1.5 Blue Bêta — Mobile, Texture Bouton & Print
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg, canvas, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Nouvelle texture de bouton Blue Bêta */
+.primary-btn,
+.btn-blue-beta {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+  color: #ffffff;
+  font-weight: 700;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #2d82ff 0%, #1459c7 100%);
+  box-shadow:
+    0 4px 0 #0e3d8a,
+    0 8px 18px rgba(20, 89, 199, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+
+.primary-btn:hover,
+.btn-blue-beta:hover {
+  filter: brightness(1.06);
+}
+
+.primary-btn:active,
+.btn-blue-beta:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #0e3d8a,
+    0 3px 8px rgba(20, 89, 199, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+/* Peaufinage 100 % Mobile / Tablette */
+@media (max-width: 768px) {
+  .tabs, .tab-bar, nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar, .tab-bar::-webkit-scrollbar, nav::-webkit-scrollbar {
+    display: none;
+  }
+  .form-grid, .cards-grid, .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  button, select, input, textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .plan-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* Export propre Plan d'action (Imprimer / PDF) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .no-print, nav, header, footer, button {
+    display: none !important;
+  }
+  #plan-action-print-zone, .plan-card {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
