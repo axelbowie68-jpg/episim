@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SCENARIOS, computeLevelInfo } from './data/scenarios.js';
 import {
   createInitialState,
@@ -15,6 +15,7 @@ import MedicalGuides from './components/MedicalGuides.jsx';
 import FeedbackSection from './components/FeedbackSection.jsx';
 import ScenarioCreator from './components/ScenarioCreator.jsx';
 import Monitor from './components/Monitor.jsx';
+import V10Quiz from './components/V10Quiz.jsx';
 
 function defaultBirthDateForYears(n) {
   const d = new Date();
@@ -130,6 +131,9 @@ export default function App() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
+  const [runs, setRuns] = useState(() => { try { return JSON.parse(localStorage.getItem('episim_runs_v10') || '[]'); } catch { return []; } });
+  const recordedRun = useRef(false);
+  useEffect(() => { localStorage.setItem('episim_runs_v10', JSON.stringify(runs)); }, [runs]);
 
   const levelInfo = useMemo(() => computeLevelInfo(xp), [xp]);
 
@@ -154,6 +158,13 @@ export default function App() {
       nextState.scenario.nodes[nextState.currentNodeId]?.terminal;
     if (isEnded) {
       setIsRunning(false);
+      if (!recordedRun.current) {
+        recordedRun.current = true;
+        const assessed = nextState.history.filter(h => h.quality === 'good' || h.quality === 'bad');
+        const good = assessed.filter(h => h.quality === 'good').length;
+        const bad = assessed.filter(h => h.quality === 'bad').length;
+        setRuns(list => [{ id: `${Date.now()}-${nextState.scenario.id}`, childId: nextState.childProfile.id, childName: nextState.childProfile.name, scenarioId: nextState.scenario.id, scenarioTitle: nextState.scenario.title, durationSec: elapsedSec, success: assessed.length ? Math.round(good / assessed.length * 100) : 0, failure: assessed.length ? Math.round(bad / assessed.length * 100) : 0, date: new Date().toISOString() }, ...list]);
+      }
       const newXp = xp + nextState.scenario.xp;
       setXp(newXp);
       localStorage.setItem('episim_xp', String(newXp));
@@ -161,6 +172,7 @@ export default function App() {
   };
 
   const startScenario = (scenario, guidedMode = false) => {
+    recordedRun.current = false;
     setSimState(createInitialState(scenario, child, { guidedMode }));
     setElapsedSec(0);
     setIsRunning(true);
@@ -238,7 +250,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">V9.2</span></h1>
+            <h1>Épi'Sim <span className="badge">V10</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer le simulateur</p>
           </div>
         </header>
@@ -263,7 +275,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V9.2</span></h1>
+          <h1>Épi'Sim <span className="badge">V10</span></h1>
           <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Normes, RCP & PLS · Avis</p>
         </div>
         <div className="xp-pill">
@@ -314,6 +326,8 @@ export default function App() {
             <button className={activeTab === 'feedback' ? 'active' : ''} onClick={() => setActiveTab('feedback')}>
               Donner un avis
             </button>
+            <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Questions pièges V10</button>
+            <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>Statistiques</button>
           </nav>
 
           {(activeTab === 'simulations' || activeTab === 'plan') && (
@@ -359,6 +373,8 @@ export default function App() {
           )}
 
           {activeTab === 'guides' && <MedicalGuides child={child} />}
+          {activeTab === 'quiz' && <V10Quiz />}
+          {activeTab === 'stats' && <section className="card"><h2>Statistiques de {child.name}</h2><p className="muted">Résultats enregistrés sur cet appareil pour ce profil.</p>{(() => { const own = runs.filter(r => r.childId === child.id); const totalTime = own.reduce((sum, r) => sum + r.durationSec, 0); const avg = own.length ? Math.round(own.reduce((sum, r) => sum + r.success, 0) / own.length) : 0; const fmt = n => `${String(Math.floor(n / 60)).padStart(2,'0')}:${String(n % 60).padStart(2,'0')}`; return <><div className="stats-grid"><div><span>Scénarios terminés</span><strong>{own.length}</strong></div><div><span>Réussite moyenne</span><strong>{avg} %</strong></div><div><span>Échec moyen</span><strong>{own.length ? 100-avg : 0} %</strong></div><div><span>Temps cumulé</span><strong>{fmt(totalTime)}</strong></div></div>{own.length ? <><div className="donut-wrap"><div className="donut" style={{'--success': `${avg}%`}}><strong>{avg}%</strong><small>réussite</small></div><div className="donut-legend"><span>🟢 Réussite : {avg}%</span><span>🔴 Échec : {100-avg}%</span></div></div><h3>Historique des scénarios</h3><ul className="history-list">{own.map(r => <li key={r.id}><strong>{r.scenarioTitle}</strong><div className="feedback">Réussite {r.success}% · Échec {r.failure}% · Temps {fmt(r.durationSec)} · {new Date(r.date).toLocaleDateString('fr-FR')}</div><div className="time-share">Part du temps cumulé : {totalTime ? Math.round(r.durationSec / totalTime * 100) : 0}%</div></li>)}</ul></> : <p>Aucun scénario terminé pour ce profil pour le moment.</p>}</>; })()}</section>}
 
           {activeTab === 'plan' && <ActionPlanCard plan={actionPlan} />}
 
@@ -484,7 +500,7 @@ export default function App() {
                   <h3>{isEmergencyStop ? 'Simulation stoppée — Secours appelés (15 / 112)' : 'Débriefing final'}</h3>
                   <p className="summary">{summary}</p>
                   <ActionPlanCard plan={buildActionPlan(simState.childProfile, space)} />
-                  <p className="score">Score de décision : {simState.score} pts · +{simState.scenario.xp} XP ajoutés</p>
+                  <p className="score">Score de décision : {simState.score} pts · +{simState.scenario.xp} XP ajoutés · Temps consommé : {String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:{String(elapsedSec % 60).padStart(2, '0')}</p>
                   <ul className="history-list">
                     {simState.history.map((h, i) => (
                       <li key={i} className={h.quality}>

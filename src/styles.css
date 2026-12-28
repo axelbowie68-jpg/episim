@@ -226,3 +226,20 @@ input, select, textarea { background: #0f172a; color: var(--text); border: 1px s
 .history-list li.good { border-left-color: var(--accent); }
 .history-list li.bad { border-left-color: var(--danger); }
 .feedback { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+/* Épi'Sim V10 — quiz pédagogique et tableau de bord */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin:18px 0; }
+.stats-grid > div { background:var(--panel, #f3f6f8); border:1px solid var(--border, #dce4e8); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+.stats-grid span { color:var(--muted, #64748b); font-size:.86rem; }
+.stats-grid strong { font-size:1.55rem; }
+.donut-wrap { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:22px 0; }
+.donut { width:150px; height:150px; border-radius:50%; background:conic-gradient(#21966d 0 var(--success), #d95d5d var(--success) 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+.donut::before { content:""; position:absolute; width:104px; height:104px; background:var(--card, white); border-radius:50%; }
+.donut strong,.donut small { position:relative; z-index:1; }
+.donut strong { font-size:1.55rem; }.donut small { font-size:.75rem; color:var(--muted, #64748b); }
+.donut-legend { display:flex; flex-direction:column; gap:10px; }
+.time-share { font-size:.82rem; color:var(--muted, #64748b); margin-top:5px; }
+.wrong-choice { border-color:#d95d5d !important; background:#fff0f0 !important; }
+.v10-quiz h3 { margin-top:22px; }
+.v10-quiz .choices { margin:16px 0; }
+@media (max-width:560px) { .donut-wrap { justify-content:center; } .donut-legend { width:100%; } }

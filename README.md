@@ -12,3 +12,12 @@ Version complète **V9.2** du simulateur pédagogique interactif sur l'épilepsi
   - Création de l'enfant fictif avant de démarrer
   - Normes médicales pédiatriques, Plan RCP et Plan PLS
   - Onglet **Donner un avis**, XP / Niveaux 1 à 4, **Mode test**, **Mode guidé**, créateur de scénarios.
+
+
+## Nouveautés V10
+- Module de questions pédagogiques avec propositions pièges et explications après réponse.
+- Chronométrage du temps consommé pour terminer chaque scénario.
+- Tableau de bord par profil enfant : taux de réussite/échec, temps cumulé, historique et part du temps consacrée à chaque scénario.
+- Les statistiques sont conservées localement dans le navigateur (localStorage) et ne sont pas synchronisées entre appareils.
+
+Les questions sont un support pédagogique général : elles ne remplacent pas un avis médical, les consignes des professionnels ni un protocole individualisé.
