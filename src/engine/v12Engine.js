@@ -3,68 +3,24 @@ import { QUESTIONS, EXTRA, TRAPS } from '../data/questions12.js';
 const KEY = 'episim_attempts_v12';
 const MAX = 3;
 const COOLDOWN = 30 * 60 * 1000;
-/** Après lecture de la fiche réflexe, cooldown réduit à 2 minutes. */
-const COOLDOWN_AFTER_REFLEX = 2 * 60 * 1000;
 
 const load = () => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || {};
-  } catch {
-    return {};
-  }
-};
-
-const save = (map) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(map));
-  } catch {
-    /* stockage indisponible */
-  }
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 };
 
 export function getLock(id, now = Date.now()) {
   const e = load()[id];
-  if (!e) return { count: 0, remainingMs: 0, reflexRead: false };
-  if (e.until && e.until <= now) {
-    const map = load();
-    delete map[id];
-    save(map);
-    return { count: 0, remainingMs: 0, reflexRead: false };
-  }
-  return {
-    count: e.count || 0,
-    remainingMs: e.until ? Math.max(0, e.until - now) : 0,
-    reflexRead: Boolean(e.reflexRead)
-  };
+  if (!e || (e.until && e.until <= now)) return { count: 0, remainingMs: 0 };
+  return { count: e.count, remainingMs: e.until ? e.until - now : 0 };
 }
 
 export function registerAttempt(id, used = []) {
   const map = load();
-  const prev = getLock(id);
-  const seen = prev.count ? map[id]?.seen || [] : [];
-  const count = prev.count + 1;
-  map[id] = {
-    count,
-    seen: [...seen, ...used],
-    until: count >= MAX ? Date.now() + COOLDOWN : null,
-    reflexRead: false
-  };
-  save(map);
-}
-
-/**
- * Lecture de la fiche réflexe : réduit le blocage à 2 min (ou débloque si déjà < 2 min).
- */
-export function unlockViaReflex(id, now = Date.now()) {
-  const map = load();
-  const e = map[id];
-  if (!e || !e.until || e.until <= now) {
-    return getLock(id, now);
-  }
-  const reducedUntil = Math.min(e.until, now + COOLDOWN_AFTER_REFLEX);
-  map[id] = { ...e, until: reducedUntil, reflexRead: true };
-  save(map);
-  return getLock(id, now);
+  const { count: previous } = getLock(id);
+  const seen = previous ? map[id]?.seen || [] : [];
+  const count = previous + 1;
+  map[id] = { count, seen: [...seen, ...used], until: count >= MAX ? Date.now() + COOLDOWN : null };
+  try { localStorage.setItem(KEY, JSON.stringify(map)); } catch { /* stockage indisponible */ }
 }
 
 export const formatTime = (ms) => {
@@ -74,15 +30,14 @@ export const formatTime = (ms) => {
 
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 
+// Essai 1 : la question propre au scénario + 1 piège. Essais 2 et 3 : 2 pièges jamais vus.
 export function buildVariant(scenario) {
   const n = getLock(scenario.id).count;
   const seen = n ? load()[scenario.id]?.seen || [] : [];
+  // Scénarios enrichis : 2 questions propres par essai, sans répétition
   const bank = [QUESTIONS[scenario.id], ...(EXTRA[scenario.id] || [])].filter(Boolean);
   const mine = EXTRA[scenario.id] ? bank.slice((n % 3) * 2, (n % 3) * 2 + 2) : n === 0 ? bank : [];
-  const used = shuffle(TRAPS.map((_, i) => i).filter((i) => !seen.includes(i))).slice(
-    0,
-    EXTRA[scenario.id] || mine.length ? 1 : 2
-  );
+  const used = shuffle(TRAPS.map((_, i) => i).filter((i) => !seen.includes(i))).slice(0, EXTRA[scenario.id] || mine.length ? 1 : 2);
   const picks = [...mine, ...used.map((i) => TRAPS[i])];
 
   const nodes = {};
@@ -92,22 +47,21 @@ export function buildVariant(scenario) {
   const steps = Object.keys(nodes).filter((id) => nodes[id].choices);
   let startNodeId = scenario.startNodeId;
 
+  // Chaque question est glissée avant une étape tirée au hasard
   picks.forEach(([prompt, good, bad, why], i) => {
     const qid = `q12_${i}`;
+    // les questions propres sont toujours posées au début ; le piège est placé au hasard
     const target = i < mine.length ? scenario.startNodeId : shuffle(steps)[0];
     Object.keys(nodes).forEach((id) => {
       if (!nodes[id].choices) return;
-      nodes[id] = {
-        ...nodes[id],
-        choices: nodes[id].choices.map((c) => (c.nextNodeId === target ? { ...c, nextNodeId: qid } : c))
-      };
+      nodes[id] = { ...nodes[id], choices: nodes[id].choices.map((c) => (c.nextNodeId === target ? { ...c, nextNodeId: qid } : c)) };
     });
     if (startNodeId === target) startNodeId = qid;
     nodes[qid] = {
       prompt,
       choices: shuffle([
         { label: good, nextNodeId: target, points: 20, quality: 'good', feedback: why },
-        { label: bad, nextNodeId: target, points: -10, quality: 'bad', feedback: why }
+        { label: bad, nextNodeId: target, points: -10, quality: 'bad', feedback: `Piège. ${why}` }
       ])
     };
   });
