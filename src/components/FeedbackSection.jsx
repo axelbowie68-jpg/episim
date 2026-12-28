@@ -30,9 +30,9 @@ export default function FeedbackSection({ feedbacks, onAddFeedback, onDeleteFeed
     <section className="builder-card">
       <div className="builder-header">
         <div>
-          <h2>Donner un avis sur Épi'Sim V8 (Alpha 1.0)</h2>
+          <h2>Donner un avis sur Épi'Sim V9.1</h2>
           <p className="muted">
-            Ton retour aide à améliorer la version Alpha. Les avis sont sauvegardés localement dans ton navigateur.
+            Ton retour aide à améliorer l'application. Les avis sont sauvegardés localement dans ton navigateur.
           </p>
         </div>
         {average && (

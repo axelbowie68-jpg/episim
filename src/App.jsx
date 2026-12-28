@@ -30,7 +30,8 @@ function interpolatePrompt(text, child) {
   return text
     .replaceAll('{name}', child?.name || 'Enfant')
     .replaceAll('{ageLabel}', child?.ageInfo?.label || 'âge non défini')
-    .replaceAll('{weightKg}', String(child?.weightKg || '—'));
+    .replaceAll('{weightKg}', String(child?.weightKg || '—'))
+    .replaceAll('{context}', child?.context || 'du quotidien');
 }
 
 const DEFAULT_CHILD = (() => {
@@ -49,7 +50,7 @@ const DEFAULT_CHILD = (() => {
 
 export default function App() {
   const [hasCreatedChild, setHasCreatedChild] = useState(
-    () => localStorage.getItem('episim_onboarded_v8') === 'true'
+    () => localStorage.getItem('episim_onboarded_v9') === 'true'
   );
   const [activeTab, setActiveTab] = useState('simulations');
   const [space, setSpace] = useState('family');
@@ -117,7 +118,7 @@ export default function App() {
   };
 
   const confirmOnboardingChild = () => {
-    localStorage.setItem('episim_onboarded_v8', 'true');
+    localStorage.setItem('episim_onboarded_v9', 'true');
     setHasCreatedChild(true);
     setActiveTab('simulations');
   };
@@ -198,7 +199,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">V8 · Alpha 1.0</span></h1>
+            <h1>Épi'Sim <span className="badge">V9.1</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer le simulateur</p>
           </div>
         </header>
@@ -223,7 +224,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V8 · Alpha 1.0</span></h1>
+          <h1>Épi'Sim <span className="badge">V9.1</span></h1>
           <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Normes, RCP & PLS · Avis</p>
         </div>
         <div className="xp-pill">

@@ -5,7 +5,7 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
   const [space, setSpace] = useState('family');
   const [severity, setSeverity] = useState('moderate');
   const [xp, setXp] = useState(120);
-  const [prompt, setPrompt] = useState("{name} ({ageLabel}) présente une crise inattendue. Que fais-tu ?");
+  const [prompt, setPrompt] = useState("En contexte {context}, {name} ({ageLabel}) présente une crise inattendue. Que fais-tu ?");
   const [goodChoice, setGoodChoice] = useState("Sécuriser l'environnement, chronométrer et surveiller");
   const [goodFeedback, setGoodFeedback] = useState("Bon réflexe : sécurité et chronométrage prioritaires.");
   const [badChoice, setBadChoice] = useState("Maintenir les membres de force");
@@ -70,7 +70,7 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
     <section className="builder-card">
       <h2>Menu de création — Nouveau scénario</h2>
       <p className="muted">
-        Utilise <code>{'{name}'}</code>, <code>{'{ageLabel}'}</code> et <code>{'{weightKg}'}</code> dans le texte.
+        Utilise <code>{'{name}'}</code>, <code>{'{ageLabel}'}</code>, <code>{'{weightKg}'}</code> et <code>{'{context}'}</code> dans le texte.
       </p>
 
       <form onSubmit={handleSubmit} className="creator-form">

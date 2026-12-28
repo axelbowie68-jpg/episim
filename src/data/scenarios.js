@@ -26,8 +26,14 @@ function buildSpecialScenario({
   step1GoodFeedback,
   step1Bad,
   step1BadFeedback,
+  step2Prompt,
+  step2Good,
+  step2GoodFeedback,
+  step2Bad,
+  step2BadFeedback,
   guideHint1,
-  guideHint2
+  guideHint2,
+  guideHint3
 }) {
   return {
     id,
@@ -51,7 +57,7 @@ function buildSpecialScenario({
             label: step1Good,
             nextNodeId: 'step2',
             delta: { fc: -4, fr: 0, spo2: 1 },
-            points: 50,
+            points: 40,
             quality: 'good',
             feedback: step1GoodFeedback
           },
@@ -66,15 +72,37 @@ function buildSpecialScenario({
         ]
       },
       step2: {
-        prompt: "L'épisode diminue ou se termine pour {name}. Quelle suite donner ?",
-        guideHint: guideHint2 || "Vérifie la respiration, rassure l'enfant et consigne la durée et le type de manifestation pour le médecin.",
+        prompt: step2Prompt || "Pendant ou juste après l'épisode de {name}, quel élément de surveillance vérifies-tu en priorité ?",
+        guideHint: guideHint2 || "Vérifie la respiration, l'état de conscience et la présence éventuelle d'un traumatisme.",
+        choices: [
+          {
+            label: step2Good || "Vérifier la respiration, la coloration et rechercher un éventuel traumatisme ou signe de gravité",
+            nextNodeId: 'step3',
+            delta: { fc: -4, fr: 0, spo2: 1 },
+            points: 30,
+            quality: 'good',
+            feedback: step2GoodFeedback || "Exact : le bilan respiratoire et traumatique guide la suite de la prise en charge."
+          },
+          {
+            label: step2Bad || "Partir du principe que tout va bien dès que les mouvements diminuent",
+            nextNodeId: 'end_warn',
+            delta: { fc: 6, fr: -1, spo2: -2 },
+            points: 0,
+            quality: 'bad',
+            feedback: step2BadFeedback || "À éviter : la phase post-critique nécessite une surveillance active."
+          }
+        ]
+      },
+      step3: {
+        prompt: "L'épisode diminue ou se termine pour {name} ({context}). Quelle suite donner ?",
+        guideHint: guideHint3 || "Rassure l'enfant, consigne la durée exacte et transmets les informations utiles au médecin ou aux secours.",
         choices: [
           {
             label: "Surveiller la récupération, noter la durée/description et transmettre au médecin",
             nextNodeId: 'end_ok',
             delta: { fc: -6, fr: -1, spo2: 1 },
             consciousness: 'Récupération / alerte',
-            points: 50,
+            points: 40,
             quality: 'good',
             feedback: "Bonne surveillance post-critique et traçabilité utile pour le suivi."
           },
@@ -108,7 +136,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 140,
     vitals: { fc: 120, fr: 22, spo2: 96, consciousness: 'Raidissement soutenu' },
-    step1Prompt: "{name} ({ageLabel}) présente un raidissement soutenu du tronc et des membres avec risque de chute.",
+    step1Prompt: "Pendant un moment en contexte {context}, {name} ({ageLabel}) se fige brutalement : son tronc et ses membres se raidissent et l'équilibre est menacé.",
     step1Good: "Amortir la chute, protéger la tête, dégager les obstacles et chronométrer",
     step1GoodFeedback: "Exact : la priorité est d'éviter le traumatisme lié au raidissement/chute.",
     step1Bad: "Tenter de plier les membres de force pour casser le raidissement",
@@ -121,7 +149,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 140,
     vitals: { fc: 122, fr: 24, spo2: 96, consciousness: 'Secousses rythmiques' },
-    step1Prompt: "{name} ({ageLabel}) présente des secousses rythmiques répétées et régulières.",
+    step1Prompt: "Sous tes yeux ({context}), {name} ({ageLabel}) est pris de secousses rythmiques et régulières qui ne s'arrêtent pas à l'appel de son prénom.",
     step1Good: "Sécuriser l'espace, ne pas bloquer les secousses et chronométrer",
     step1GoodFeedback: "Parfait : on accompagne en sécurité en notant la durée exacte.",
     step1Bad: "Immobiliser fermement les bras et les jambes",
@@ -134,7 +162,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'mild',
     xp: 120,
     vitals: { fc: 102, fr: 20, spo2: 99, consciousness: 'Préservée' },
-    step1Prompt: "{name} ({ageLabel}) a des secousses très brèves des épaules/bras en salves, tout en restant conscient.",
+    step1Prompt: "En contexte {context}, {name} ({ageLabel}) enchaîne de très brèves secousses des épaules et des bras, comme des sursauts en salves, tout en restant conscient.",
     step1Good: "Écarter les objets fragiles/chauds à proximité, rassurer et noter la fréquence",
     step1GoodFeedback: "Très bien : prévenir les petits accidents (chute d'objet) et documenter les salves.",
     step1Bad: "Le gronder ou le forcer à tenir un verre rempli",
@@ -147,11 +175,16 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 140,
     vitals: { fc: 112, fr: 22, spo2: 97, consciousness: 'Perte brutale de tonus' },
-    step1Prompt: "{name} ({ageLabel}) perd brutalement son tonus et s'affaisse vers l'avant.",
+    step1Prompt: "Lors d'une activité ({context}), {name} ({ageLabel}) présente une rupture brutale du tonus postural, s'affaisse vers l'avant et cesse brièvement de répondre à l'appel.",
     step1Good: "Protéger immédiatement la tête, vérifier l'absence de traumatisme et chronométrer",
     step1GoodFeedback: "Excellent réflexe : le risque principal d'une crise atonique est la chute traumatique.",
     step1Bad: "Le remettre immédiatement debout sans vérifier s'il s'est blessé",
-    step1BadFeedback: "Risque de nouvelle chute ou d'aggravation d'une blessure crânienne."
+    step1BadFeedback: "Risque de nouvelle chute ou d'aggravation d'une blessure crânienne.",
+    step2Prompt: "L'affaissement vers l'avant expose particulièrement {name} à un risque précis. Que recherches-tu en priorité ?",
+    step2Good: "Un choc facial ou crânien, une plaie et une respiration normale",
+    step2GoodFeedback: "Très bien : les traumatismes de la face et du crâne sont à rechercher systématiquement après une chute atonique.",
+    step2Bad: "Uniquement une éventuelle fatigue ou faim",
+    step2BadFeedback: "Insuffisant : il faut écarter un traumatisme lié à la chute."
   }),
   buildSpecialScenario({
     id: 'spec-myoclonique-atone',
@@ -160,7 +193,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 150,
     vitals: { fc: 116, fr: 22, spo2: 97, consciousness: 'Secousse puis affaissement' },
-    step1Prompt: "{name} ({ageLabel}) présente une secousse brève suivie aussitôt d'une perte du tonus.",
+    step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente d'abord une secousse brève et soudaine, immédiatement suivie d'un relâchement complet du corps vers l'avant.",
     step1Good: "Sécuriser la chute, protéger la tête et noter l'enchaînement des signes",
     step1GoodFeedback: "Parfait : décrire la séquence secousse → perte de tonus aide beaucoup le médecin.",
     step1Bad: "Laisser l'enfant debout sur un support en hauteur",
@@ -173,7 +206,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'severe',
     xp: 180,
     vitals: { fc: 132, fr: 26, spo2: 94, consciousness: 'Altérée' },
-    step1Prompt: "{name} ({ageLabel}) enchaîne raidissement, secousses rythmiques et brèves myoclonies.",
+    step1Prompt: "Situé en contexte {context}, {name} ({ageLabel}) enchaîne successivement un raidissement, des secousses rythmiques puis de brèves myoclonies.",
     step1Good: "Dégager l'espace, protéger la tête, lancer le chronomètre et préparer l'alerte si > 5 min",
     step1GoodFeedback: "Bonne gestion : sécurité, chronométrage et vigilance respiratoire.",
     step1Bad: "Mettre un objet dans la bouche",
@@ -186,7 +219,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 160,
     vitals: { fc: 124, fr: 28, spo2: 97, consciousness: 'Salves brèves' },
-    step1Prompt: "{name} ({ageLabel}) présente plusieurs contractions brèves en flexion, regroupées en salves.",
+    step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente plusieurs contractions brèves en flexion, regroupées en salves rapprochées.",
     step1Good: "Sécuriser sur une surface basse, noter l'heure/nombre de spasmes et filmer si possible pour le médecin",
     step1GoodFeedback: "Très bon réflexe : la description précise et/ou vidéo est précieuse pour le diagnostic.",
     step1Bad: "Secouer l'enfant pour interrompre la salve",
@@ -199,7 +232,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'mild',
     xp: 110,
     vitals: { fc: 96, fr: 20, spo2: 99, consciousness: 'Rupture brève (début/fin nets)' },
-    step1Prompt: "{name} ({ageLabel}) s'interrompt brutalement, fixe le vide quelques secondes puis reprend exactement son geste.",
+    step1Prompt: "Au milieu d'une conversation ({context}), {name} ({ageLabel}) s'interrompt net, fixe le vide quelques secondes sans réagir puis reprend son geste exactement où il l'avait laissé.",
     step1Good: "Rester calme, tester doucement l'appel de son prénom et noter la durée",
     step1GoodFeedback: "Parfait : début et fin nets caractéristiques d'une absence typique.",
     step1Bad: "Crier ou secouer l'enfant pour qu'il réponde",
@@ -212,7 +245,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 140,
     vitals: { fc: 102, fr: 20, spo2: 98, consciousness: 'Altération progressive' },
-    step1Prompt: "{name} ({ageLabel}) présente un début progressif d'altération de conscience avec affaissement léger du tonus.",
+    step1Prompt: "En contexte {context}, {name} ({ageLabel}) devient progressivement absent au regard avec un léger affaissement de la tête et du tonus.",
     step1Good: "Assurer l'assise/sécurité, chronométrer et noter la modification du tonus",
     step1GoodFeedback: "Très bien : la sécurité posturale et la durée sont clés.",
     step1Bad: "Laisser l'enfant seul dans un escalier ou près de l'eau",
@@ -225,7 +258,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 140,
     vitals: { fc: 106, fr: 21, spo2: 98, consciousness: 'Absence + secousses rythmiques' },
-    step1Prompt: "{name} ({ageLabel}) fixe le vide sans répondre tout en présentant des secousses rythmiques des bras.",
+    step1Prompt: "En contexte {context}, {name} ({ageLabel}) ne répond plus tout en présentant des secousses rythmiques des bras qui accompagnent son regard fixe.",
     step1Good: "Accompagner en position sûre, dégager autour des bras et chronométrer",
     step1GoodFeedback: "Adapté : l'association rupture de contact + secousses est bien prise en charge.",
     step1Bad: "Retenir les bras de force pendant l'épisode",
@@ -238,7 +271,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'mild',
     xp: 120,
     vitals: { fc: 98, fr: 20, spo2: 99, consciousness: 'Battements rapides des paupières' },
-    step1Prompt: "{name} ({ageLabel}) présente des battements rapides des paupières avec légère révulsion des yeux.",
+    step1Prompt: "Alors qu'il est en contexte {context}, {name} ({ageLabel}) présente soudain des battements rapides des paupières avec une légère révulsion des yeux vers le haut.",
     step1Good: "Observer sans brusquer, noter les facteurs déclenchants (lumière, fatigue) et la durée",
     step1GoodFeedback: "Parfait : noter le contexte lumineux ou de fatigue est très informatif.",
     step1Bad: "Exposer l'enfant à une lumière forte pour « tester ses yeux »",
@@ -251,7 +284,7 @@ export const SPECIAL_SCENARIOS = [
     severity: 'moderate',
     xp: 150,
     vitals: { fc: 110, fr: 22, spo2: 97, consciousness: 'Manifestation non classée' },
-    step1Prompt: "{name} ({ageLabel}) présente un épisode inhabituel difficile à classer (début non vu ou signes mixtes).",
+    step1Prompt: "En contexte {context}, un témoin t'alerte : {name} ({ageLabel}) traverse un épisode inhabituel difficile à classer (début non vu ou signes mixtes).",
     step1Good: "Sécuriser, chronométrer et décrire factuellement chaque signe observé sans interpréter",
     step1GoodFeedback: "Excellent réflexe : une description objective vaut mieux qu'une étiquette incertaine.",
     step1Bad: "Ignorer l'épisode parce qu'il ne ressemble pas à une crise classique",
@@ -274,12 +307,12 @@ export const SCENARIOS = [
     initialVitals: { fc: 96, fr: 20, spo2: 99, consciousness: 'Regard fixe (10 s)' },
     nodes: {
       observe: {
-        prompt: "{name} ({ageLabel}) s’arrête de parler, fixe le vide pendant 10 secondes puis reprend son activité. Que fais-tu ?",
+        prompt: "En contexte {context}, {name} ({ageLabel}) s’interrompt en pleine phrase, fixe le vide pendant 10 secondes puis reprend exactement son activité. Que fais-tu ?",
         guideHint: "L'épisode est bref : observe calmement, chronomètre et note pour le médecin.",
         choices: [
           {
             label: "Observer calmement, noter la durée et prévenir les parents / médecin",
-            nextNodeId: 'end_ok',
+            nextNodeId: 'follow_up',
             delta: { fc: 0, fr: 0, spo2: 0 },
             consciousness: 'Alerte',
             points: 50,
@@ -305,9 +338,31 @@ export const SCENARIOS = [
           }
         ]
       },
+      follow_up: {
+        prompt: "Quelles informations sont les plus utiles à transmettre au médecin après cet épisode ?",
+        guideHint: "La durée, le contexte de survenue et le comportement avant/après sont essentiels.",
+        choices: [
+          {
+            label: "La durée exacte, le contexte (fatigue, lumière, activité) et la reprise immédiate",
+            nextNodeId: 'end_ok',
+            delta: { fc: 0, fr: 0, spo2: 0 },
+            points: 50,
+            quality: 'good',
+            feedback: "Parfait : ces détails aident fortement le diagnostic médical."
+          },
+          {
+            label: "Simplement dire qu'il était « un peu dans la lune » sans plus de précision",
+            nextNodeId: 'end_warn',
+            delta: { fc: 0, fr: 0, spo2: 0 },
+            points: 10,
+            quality: 'neutral',
+            feedback: "Une description factuelle et chronométrée est beaucoup plus informative."
+          }
+        ]
+      },
       end_ok: {
         terminal: true,
-        summary: "Niveau 1 maîtrisé : repérage calme d'une absence et transmission des informations utiles."
+        summary: "Niveau 1 maîtrisé : repérage calme d'une absence et transmission complète des informations utiles."
       },
       end_warn: {
         terminal: true,
@@ -329,12 +384,12 @@ export const SCENARIOS = [
     initialVitals: { fc: 98, fr: 20, spo2: 99, consciousness: 'Pause comportementale' },
     nodes: {
       eval: {
-        prompt: "{name} ({ageLabel}, {weightKg} kg) présente un arrêt brusque de la parole de 12 s sans chute. Conduite adaptée ?",
+        prompt: "En consultation / service ({context}), {name} ({ageLabel}, {weightKg} kg) marque un arrêt brusque de la parole de 12 s sans chute. Conduite adaptée ?",
         guideHint: "Chronomètre, teste doucement le contact verbal et trace l'épisode.",
         choices: [
           {
             label: "Chronométrer, tester la réactivité verbale douce et documenter l'épisode",
-            nextNodeId: 'end_ok',
+            nextNodeId: 'trace',
             delta: { fc: 0, fr: 0, spo2: 0 },
             consciousness: 'Alerte',
             points: 50,
@@ -351,7 +406,21 @@ export const SCENARIOS = [
           }
         ]
       },
-      end_ok: { terminal: true, summary: "Évaluation initiale adaptée." },
+      trace: {
+        prompt: "L'épisode s'achève net. Quel élément dois-tu vérifier avant de conclure ?",
+        guideHint: "Recherche d'autres épisodes similaires et d'éventuels facteurs déclenchants.",
+        choices: [
+          {
+            label: "Fréquence des épisodes, facteurs déclenchants (sommeil, hyperpnée, lumière) et antécédents",
+            nextNodeId: 'end_ok',
+            delta: { fc: 0, fr: 0, spo2: 0 },
+            points: 50,
+            quality: 'good',
+            feedback: "Excellent recueil clinique complet."
+          }
+        ]
+      },
+      end_ok: { terminal: true, summary: "Évaluation initiale et traçabilité adaptées." },
       end_warn: { terminal: true, summary: "Débriefing : toujours documenter la durée et le contexte." }
     }
   },
@@ -369,7 +438,7 @@ export const SCENARIOS = [
     initialVitals: { fc: 108, fr: 22, spo2: 98, consciousness: 'Confus / automatismes' },
     nodes: {
       step1: {
-        prompt: "{name} ({ageLabel}) mâchonne et tire sur ses vêtements sans répondre clairement. Que fais-tu ?",
+        prompt: "En contexte {context}, {name} ({ageLabel}) se met soudain à mâchonner et tirer sur ses vêtements avec un regard perdu, sans répondre clairement. Que fais-tu ?",
         guideHint: "Écarte les obstacles et chronomètre sans bloquer l'enfant.",
         choices: [
           {
@@ -391,8 +460,8 @@ export const SCENARIOS = [
         ]
       },
       step2: {
-        prompt: "Au bout de 3 minutes, {name} revient doucement à lui mais reste fatigué.",
-        guideHint: "Rassure-le au calme et vérifie sa respiration.",
+        prompt: "Au bout de 3 minutes, {name} revient doucement à lui mais reste confus et très fatigué.",
+        guideHint: "Rassure-le au calme, vérifie sa respiration et évite de lui donner à boire trop tôt.",
         choices: [
           {
             label: "Le rassurer au calme, surveiller la respiration et noter l'heure de fin",
@@ -402,6 +471,14 @@ export const SCENARIOS = [
             points: 50,
             quality: 'good',
             feedback: "Très bien : phase post-critique gérée avec calme."
+          },
+          {
+            label: "Lui donner immédiatement un verre d'eau et le faire marcher",
+            nextNodeId: 'end_warn',
+            delta: { fc: 6, fr: 2, spo2: -2 },
+            points: 0,
+            quality: 'bad',
+            feedback: "Risque de fausse route et de chute tant que la vigilance n'est pas revenue."
           }
         ]
       },
@@ -423,7 +500,7 @@ export const SCENARIOS = [
     initialVitals: { fc: 122, fr: 24, spo2: 96, consciousness: 'Inconscient' },
     nodes: {
       secure: {
-        prompt: "{name} ({ageLabel}) tombe au sol avec des secousses généralisées et ne répond pas. Que fais-tu en premier ?",
+        prompt: "En contexte {context}, {name} ({ageLabel}) perd connaissance, chute au sol et présente des secousses généralisées des quatre membres. Que fais-tu en premier ?",
         guideHint: "Protège la tête, dégage l'espace et lance le chronomètre.",
         choices: [
           {
@@ -453,11 +530,11 @@ export const SCENARIOS = [
         ]
       },
       timer_check: {
-        prompt: "Les secousses s'arrêtent après 2 minutes. {name} respire et reste somnolent.",
+        prompt: "Les secousses s'arrêtent après 2 minutes. {name} respire bruyamment mais reste inconscient/somnolent.",
         guideHint: "Mets l'enfant en PLS pour protéger ses voies aériennes.",
         choices: [
           {
-            label: "Placer en position latérale de sécurité (PLS) et surveiller",
+            label: "Placer en position latérale de sécurité (PLS) et surveiller la respiration",
             nextNodeId: 'end_ok',
             delta: { fc: -12, fr: 0, spo2: 2 },
             consciousness: 'Somnolent (post-critique)',
@@ -493,7 +570,7 @@ export const SCENARIOS = [
     initialVitals: { fc: 138, fr: 28, spo2: 92, consciousness: 'Inconscient (crise active)' },
     nodes: {
       t0: {
-        prompt: "URGENCE : {name} ({ageLabel}, {weightKg} kg) convulse depuis plus de 5 minutes et sa respiration devient difficile.",
+        prompt: "URGENCE ({context}) : cela fait maintenant plus de 5 minutes que {name} ({ageLabel}, {weightKg} kg) convulse sans interruption et sa respiration devient difficile.",
         guideHint: "Au-delà de 5 minutes, appelle immédiatement le 15 / 112.",
         choices: [
           {
@@ -547,7 +624,7 @@ export const SCENARIOS = [
     initialVitals: { fc: 142, fr: 30, spo2: 91, consciousness: 'Perte de contact prolongée' },
     nodes: {
       t0: {
-        prompt: "T+5 min : {name} ({ageLabel}, {weightKg} kg) reste en crise tonico-clonique active avec SpO2 à 91 %.",
+        prompt: "T+5 min ({context}) : {name} ({ageLabel}, {weightKg} kg) reste en crise tonico-clonique active avec SpO2 à 91 %.",
         guideHint: "Active l'alerte senior / SAMU et le protocole d'état de mal dès 5 minutes.",
         choices: [
           {
