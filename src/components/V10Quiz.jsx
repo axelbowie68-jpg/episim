@@ -14,7 +14,7 @@ const QUESTIONS = [
     why: "On protège l'enfant des dangers et on évite toute contention ou liquide pendant la crise."
   },
   {
-    q: "Une réponse piège fréquente consiste à…",
+    q: "Une erreur fréquente consiste à…",
     a: ["Noter ce qui a été observé", "Supposer que tous les épisodes se ressemblent", "Transmettre la durée"],
     correct: 1,
     why: "Les manifestations et consignes varient : il faut observer et suivre le protocole individualisé."
@@ -61,7 +61,7 @@ export default function V10Quiz() {
     <section className="builder-card">
       <div className="builder-header">
         <div>
-          <h2>Quiz & Pièges 1.3</h2>
+          <h2>Quiz & situations 1.6</h2>
           <p className="muted">Question {index + 1} / {QUESTIONS.length} · Score : {score} / {QUESTIONS.length}</p>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function V10Quiz() {
       {selected !== null && (
         <div className="guide-banner" style={{ marginTop: 14 }}>
           <div>
-            <strong>{selected === q.correct ? 'Bonne réponse !' : 'Piège !'}</strong> {q.why}
+            <strong>{selected === q.correct ? 'Bonne réponse !' : 'À revoir'}</strong> {q.why}
           </div>
           <button type="button" className="guide-apply-btn" onClick={next}>
             Question suivante →

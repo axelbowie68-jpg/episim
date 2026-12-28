@@ -30,7 +30,7 @@ export default function ChildBuilder({
         <div>
           <h2>
             {introMode
-              ? "Bienvenue sur Épi'Sim 1.5 Alpha — Crée ton enfant fictif pour commencer"
+              ? "Bienvenue sur Épi'Sim 1.6 — Crée ton enfant fictif pour commencer"
               : 'Menu de création — Profil enfant fictif'}
           </h2>
           <p className="muted">

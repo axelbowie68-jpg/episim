@@ -361,7 +361,7 @@ export default function App() {
       </div>
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.5α</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.6</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -389,8 +389,8 @@ export default function App() {
       </div>
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.5α</span></h1>
-          <p className="subtitle">1.5 Alpha · Chrono ×5/×10 · Appel 15/112 · Espaces Familles/Pro · État patient</p>
+          <h1><Logo />Épi'Sim <span className="badge">1.6</span></h1>
+          <p className="subtitle">1.6 · Questions enrichies · Réponses pièges discrètes · Interface neutre</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
       </header>
@@ -428,7 +428,7 @@ export default function App() {
           <nav className="main-menu" aria-label="Menu principal">
             <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>Simulations</button>
             <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>Spéciaux (12)</button>
-            <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Quiz & Pièges</button>
+            <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Quiz</button>
             <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>Statistiques</button>
             <button className={activeTab === 'guides' ? 'active' : ''} onClick={() => setActiveTab('guides')}>Normes, RCP & PLS</button>
             <button className={activeTab === 'plan' ? 'active' : ''} onClick={() => setActiveTab('plan')}>Plan d’action</button>

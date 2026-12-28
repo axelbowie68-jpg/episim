@@ -58,7 +58,7 @@ function buildSpecialScenario({
     nodes: {
       step1: {
         prompt: step1Prompt,
-        guideHint: "Observe la sécurité, chronomètre dès le début et évite les pièges (contention, objet en bouche).",
+        guideHint: "Observe la sécurité, chronomètre dès le début et évite la contention et tout objet en bouche.",
         choices: [
           {
             label: step1Good,
@@ -91,12 +91,12 @@ function buildSpecialScenario({
             feedback: step2GoodFeedback || "Exact : le bilan respiratoire et traumatique guide la suite."
           },
           {
-            label: step2Bad || "Supposer que tout est terminé dès que les mouvements diminuent (piège)",
+            label: step2Bad || "Supposer que tout est terminé dès que les mouvements diminuent",
             nextNodeId: 'end_warn',
             delta: { fc: 6, fr: -1, spo2: -2 },
             points: 0,
             quality: 'bad',
-            feedback: step2BadFeedback || "Piège : la phase post-critique exige une surveillance continue."
+            feedback: step2BadFeedback || "la phase post-critique exige une surveillance continue."
           }
         ]
       },
@@ -113,12 +113,12 @@ function buildSpecialScenario({
             feedback: "Très bien : le PAI et la durée orientent l'alerte."
           },
           {
-            label: "Improviser une dose trouvée en ligne (piège)",
+            label: "Improviser une dose trouvée en ligne",
             nextNodeId: 'end_warn',
             delta: { fc: 6, fr: -2, spo2: -3 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège majeur : jamais d'improvisation médicamenteuse."
+            feedback: "jamais d'improvisation médicamenteuse."
           }
         ]
       },
@@ -151,7 +151,7 @@ function buildSpecialScenario({
       },
       end_warn: {
         terminal: true,
-        summary: `Échec / débriefing « ${title} » : piège évitable (contention, oubli de surveillance ou protocole).`
+        summary: `Échec / débriefing « ${title} » : erreur évitable (contention, oubli de surveillance ou protocole).`
       }
     }
   };
@@ -168,8 +168,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) se fige brutalement : tronc et membres se raidissent.",
     step1Good: "Amortir la chute, protéger la tête, dégager les obstacles et chronométrer",
     step1GoodFeedback: "Exact : priorité à la prévention du traumatisme.",
-    step1Bad: "Plier les membres de force pour casser le raidissement (piège)",
-    step1BadFeedback: "Piège : risque de blessure musculaire ou articulaire."
+    step1Bad: "Plier les membres de force pour casser le raidissement",
+    step1BadFeedback: "risque de blessure musculaire ou articulaire."
   }),
   buildSpecialScenario({
     id: 'spec-clonique',
@@ -181,8 +181,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "Sous tes yeux ({context}), {name} ({ageLabel}) présente des secousses rythmiques.",
     step1Good: "Sécuriser l'espace, ne pas bloquer les secousses et chronométrer",
     step1GoodFeedback: "Parfait : accompagnement sans contention.",
-    step1Bad: "Immobiliser fermement les membres (piège)",
-    step1BadFeedback: "Piège : la contention n'arrête pas la crise et blesse."
+    step1Bad: "Immobiliser fermement les membres",
+    step1BadFeedback: "la contention n'arrête pas la crise et blesse."
   }),
   buildSpecialScenario({
     id: 'spec-myoclonique',
@@ -194,8 +194,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) a de brèves secousses en salves.",
     step1Good: "Écarter les objets fragiles/chauds, rassurer et noter la fréquence",
     step1GoodFeedback: "Très bien : prévention des accidents domestiques.",
-    step1Bad: "Le forcer à tenir un verre rempli (piège)",
-    step1BadFeedback: "Piège : risque de chute d'objet ou brûlure."
+    step1Bad: "Le forcer à tenir un verre rempli",
+    step1BadFeedback: "risque de chute d'objet ou brûlure."
   }),
   buildSpecialScenario({
     id: 'spec-atonique',
@@ -207,8 +207,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "Lors d'une activité ({context}), {name} ({ageLabel}) s'affaisse soudainement.",
     step1Good: "Protéger immédiatement la tête, vérifier l'absence de traumatisme et chronométrer",
     step1GoodFeedback: "Excellent réflexe face au risque de chute.",
-    step1Bad: "Le remettre debout immédiatement sans bilan (piège)",
-    step1BadFeedback: "Piège : risque de nouvelle chute ou traumatisme crânien."
+    step1Bad: "Le remettre debout immédiatement sans bilan",
+    step1BadFeedback: "risque de nouvelle chute ou traumatisme crânien."
   }),
   buildSpecialScenario({
     id: 'spec-myoclonique-atone',
@@ -220,8 +220,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) a une secousse puis un relâchement complet.",
     step1Good: "Sécuriser la chute, protéger la tête et noter l'enchaînement des signes",
     step1GoodFeedback: "Parfait : description séquentielle utile au médecin.",
-    step1Bad: "Laisser l'enfant en hauteur (piège)",
-    step1BadFeedback: "Piège : danger élevé de chute."
+    step1Bad: "Laisser l'enfant en hauteur",
+    step1BadFeedback: "danger élevé de chute."
   }),
   buildSpecialScenario({
     id: 'spec-tcm',
@@ -233,8 +233,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) enchaîne raidissement, secousses et myoclonies.",
     step1Good: "Dégager l'espace, protéger la tête, chronométrer et préparer l'alerte si > 5 min",
     step1GoodFeedback: "Bonne gestion de la séquence.",
-    step1Bad: "Mettre un objet dans la bouche (piège)",
-    step1BadFeedback: "Piège interdit : étouffement et trauma dentaire."
+    step1Bad: "Mettre un objet dans la bouche",
+    step1BadFeedback: "étouffement et trauma dentaire."
   }),
   buildSpecialScenario({
     id: 'spec-spasmes',
@@ -246,8 +246,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente des spasmes en salves.",
     step1Good: "Sécuriser sur surface basse, noter l'heure/nombre et filmer si possible",
     step1GoodFeedback: "Très bon réflexe d'observation.",
-    step1Bad: "Secouer l'enfant pour stopper la salve (piège)",
-    step1BadFeedback: "Piège à proscrire."
+    step1Bad: "Secouer l'enfant pour stopper la salve",
+    step1BadFeedback: "À éviter."
   }),
   buildSpecialScenario({
     id: 'spec-absence-typique',
@@ -259,8 +259,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) fixe le vide quelques secondes puis reprend.",
     step1Good: "Rester calme, tester doucement l'appel et noter la durée",
     step1GoodFeedback: "Parfait.",
-    step1Bad: "Crier ou secouer l'enfant (piège)",
-    step1BadFeedback: "Piège inutile et anxiogène."
+    step1Bad: "Crier ou secouer l'enfant",
+    step1BadFeedback: "Inutile et anxiogène."
   }),
   buildSpecialScenario({
     id: 'spec-absence-atypique',
@@ -272,8 +272,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) devient progressivement absent avec baisse de tonus.",
     step1Good: "Assurer l'assise/sécurité, chronométrer et noter le tonus",
     step1GoodFeedback: "Très bien.",
-    step1Bad: "Laisser l'enfant près d'un escalier ou de l'eau (piège)",
-    step1BadFeedback: "Piège : risque vital."
+    step1Bad: "Laisser l'enfant près d'un escalier ou de l'eau",
+    step1BadFeedback: "risque vital."
   }),
   buildSpecialScenario({
     id: 'spec-absence-myoclonique',
@@ -285,8 +285,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) a une absence avec secousses des bras.",
     step1Good: "Accompagner en position sûre, dégager autour des bras et chronométrer",
     step1GoodFeedback: "Adapté.",
-    step1Bad: "Retenir les bras de force (piège)",
-    step1BadFeedback: "Piège : aucune contention."
+    step1Bad: "Retenir les bras de force",
+    step1BadFeedback: "aucune contention."
   }),
   buildSpecialScenario({
     id: 'spec-myoclonie-palpebrale',
@@ -298,8 +298,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) a des battements rapides des paupières.",
     step1Good: "Observer sans brusquer, noter les déclencheurs (lumière, fatigue) et la durée",
     step1GoodFeedback: "Parfait.",
-    step1Bad: "Braquer une lampe forte pour tester les yeux (piège)",
-    step1BadFeedback: "Piège : peut déclencher/aggraver l'épisode."
+    step1Bad: "Braquer une lampe forte pour tester les yeux",
+    step1BadFeedback: "peut déclencher/aggraver l'épisode."
   }),
   buildSpecialScenario({
     id: 'spec-non-classee',
@@ -311,8 +311,8 @@ export const SPECIAL_SCENARIOS = [
     step1Prompt: "En contexte {context}, {name} ({ageLabel}) présente un épisode inhabituel difficile à classer.",
     step1Good: "Sécuriser, chronométrer et décrire factuellement chaque signe observé",
     step1GoodFeedback: "Excellent réflexe.",
-    step1Bad: "Ignorer l'épisode car atypique (piège)",
-    step1BadFeedback: "Piège : toute crise suspecte se sécurise et se trace."
+    step1Bad: "Ignorer l'épisode car atypique",
+    step1BadFeedback: "toute crise suspecte se sécurise et se trace."
   })
 ];
 
@@ -335,7 +335,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Sécurise la zone, protège la dignité de l'enfant et applique le PAI.",
         choices: [
           { label: "Éloigner les camarades, sécuriser l'espace, chronométrer et consulter le PAI", nextNodeId: 'end_ok', delta: { fc: -6, fr: -2, spo2: 1 }, points: 80, quality: 'good', feedback: "Parfait : sécurité, dignité et protocole respectés." },
-          { label: "Laisser les élèves autour et ne pas chronométrer (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : agitation et perte de repère temporel." }
+          { label: "Laisser les élèves autour et ne pas chronométrer", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "agitation et perte de repère temporel." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 5 réussi : gestion scolaire maîtrisée." },
@@ -360,7 +360,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Allume une lumière douce, protège la tête contre le mur/barreaux et chronomètre.",
         choices: [
           { label: "Protéger la tête avec un coussin plat, écarter les couvertures épaisses et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 80, quality: 'good', feedback: "Excellent réflexe nocturne." },
-          { label: "Couvrir le visage pour calmer l'enfant (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: -4, spo2: -6 }, points: 0, quality: 'bad', feedback: "Piège grave : risque d'étouffement." }
+          { label: "Couvrir le visage pour calmer l'enfant", nextNodeId: 'end_warn', delta: { fc: 14, fr: -4, spo2: -6 }, points: 0, quality: 'bad', feedback: "grave : risque d'étouffement." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 6 réussi : sécurité nocturne assurée." },
@@ -385,7 +385,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Maintiens immédiatement la tête hors de l'eau et fais alerter le 15 / 112.",
         choices: [
           { label: "Maintenir la tête hors de l'eau, sortir prudemment et appeler le 15 / 112", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Réflexe vital face au risque de noyade." },
-          { label: "Attendre la fin des secousses dans l'eau (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -8, spo2: -10 }, points: -30, quality: 'bad', feedback: "Piège critique : danger immédiat de noyade." }
+          { label: "Attendre la fin des secousses dans l'eau", nextNodeId: 'end_warn', delta: { fc: 20, fr: -8, spo2: -10 }, points: -30, quality: 'bad', feedback: "critique : danger immédiat de noyade." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 7 réussi : risque aquatique maîtrisé." },
@@ -410,7 +410,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Découvre légèrement, chronomètre et prépare l'appel au 15 / 112.",
         choices: [
           { label: "Sécuriser, découvrir légèrement, noter la température/durée et alerter le 15", nextNodeId: 'end_ok', delta: { fc: -10, fr: -3, spo2: 2 }, points: 90, quality: 'good', feedback: "Prise en charge adaptée d'une crise fébrile." },
-          { label: "Plonger immédiatement dans un bain glacé (piège)", nextNodeId: 'end_warn', delta: { fc: 16, fr: 4, spo2: -4 }, points: 0, quality: 'bad', feedback: "Piège : le bain glacé est dangereux pendant une crise." }
+          { label: "Plonger immédiatement dans un bain glacé", nextNodeId: 'end_warn', delta: { fc: 16, fr: 4, spo2: -4 }, points: 0, quality: 'bad', feedback: "le bain glacé est dangereux pendant une crise." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 8 réussi." },
@@ -435,7 +435,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Des crises répétées sans réveil complet imposent un appel immédiat au 15 / 112.",
         choices: [
           { label: "Alerter immédiatement le 15 / 112, surveiller SpO₂/FR et appliquer le protocole", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 100, quality: 'good', feedback: "Parfait : menace d'état de mal reconnue." },
-          { label: "Attendre une 4e crise avant d'alerter (piège)", nextNodeId: 'end_warn', delta: { fc: 18, fr: -6, spo2: -7 }, points: -20, quality: 'bad', feedback: "Piège critique : retard d'alerte." }
+          { label: "Attendre une 4e crise avant d'alerter", nextNodeId: 'end_warn', delta: { fc: 18, fr: -6, spo2: -7 }, points: -20, quality: 'bad', feedback: "critique : retard d'alerte." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 9 réussi." },
@@ -460,7 +460,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Immobilise l'axe tête-cou-tronc si suspicion de trauma et appelle le 15 / 112.",
         choices: [
           { label: "Protéger l'axe tête-cou-tronc, surveiller la conscience et appeler le 15 / 112", nextNodeId: 'end_ok', delta: { fc: -8, fr: -1, spo2: 2 }, points: 100, quality: 'good', feedback: "Très bonne gestion traumatique." },
-          { label: "Le relever brusquement pour le remettre assis (piège)", nextNodeId: 'end_warn', delta: { fc: 14, fr: 3, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : risque d'aggravation d'une lésion." }
+          { label: "Le relever brusquement pour le remettre assis", nextNodeId: 'end_warn', delta: { fc: 14, fr: 3, spo2: -3 }, points: 0, quality: 'bad', feedback: "risque d'aggravation d'une lésion." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 10 réussi." },
@@ -485,7 +485,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Sécurise au sol entre les sièges, préviens le conducteur/contrôleur et chronomètre.",
         choices: [
           { label: "Installer au sol en protégeant la tête, dégager l'allée, alerter le personnel et chronométrer", nextNodeId: 'end_ok', delta: { fc: -8, fr: -2, spo2: 1 }, points: 90, quality: 'good', feedback: "Coordination exemplaire en mobilité." },
-          { label: "Tenter de descendre immédiatement en le portant pendant les secousses (piège)", nextNodeId: 'end_warn', delta: { fc: 12, fr: 2, spo2: -3 }, points: 0, quality: 'bad', feedback: "Piège : danger de chute grave." }
+          { label: "Tenter de descendre immédiatement en le portant pendant les secousses", nextNodeId: 'end_warn', delta: { fc: 12, fr: 2, spo2: -3 }, points: 0, quality: 'bad', feedback: "danger de chute grave." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 11 réussi." },
@@ -510,7 +510,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Libère les voies aériennes, alerte immédiatement le 15 / 112 et prépare la RCP si absence de respiration normale.",
         choices: [
           { label: "Libérer les voies aériennes, alerter le 15 / 112 et préparer la RCP", nextNodeId: 'end_ok', delta: { fc: -10, fr: 6, spo2: 6 }, points: 110, quality: 'good', feedback: "Réaction vitale maîtrisée." },
-          { label: "Laisser en position assise sans surveillance (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -4, spo2: -8 }, points: -30, quality: 'bad', feedback: "Piège vital." }
+          { label: "Laisser en position assise sans surveillance", nextNodeId: 'end_warn', delta: { fc: 20, fr: -4, spo2: -8 }, points: -30, quality: 'bad', feedback: "vital." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 12 réussi." },
@@ -535,7 +535,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Désigne une personne pour appeler le 15 / 112 et une autre pour écarter la foule.",
         choices: [
           { label: "Protéger la tête, demander à un témoin précis d'appeler le 15 et écarter la foule", nextNodeId: 'end_ok', delta: { fc: -10, fr: -2, spo2: 2 }, points: 110, quality: 'good', feedback: "Excellente répartition des rôles." },
-          { label: "Crier « quelqu'un appelle » sans désigner personne (piège)", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "Piège : effet témoin, personne n'appelle." }
+          { label: "Crier « quelqu'un appelle » sans désigner personne", nextNodeId: 'end_warn', delta: { fc: 10, fr: 2, spo2: -2 }, points: 0, quality: 'bad', feedback: "effet témoin, personne n'appelle." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 13 réussi." },
@@ -560,7 +560,7 @@ export const ADVANCED_SCENARIOS = [
         guideHint: "Alerte SAMU immédiate, sécurisation ABC et protocole d'urgence complet.",
         choices: [
           { label: "Activer immédiatement SAMU / 15, sécuriser les voies aériennes et suivre le protocole complet", nextNodeId: 'end_ok', triggersEmergencyStop: true, points: 150, quality: 'good', feedback: "Maîtrise complète de l'urgence critique !" },
-          { label: "Temporiser sans oxygène ni alerte (piège)", nextNodeId: 'end_warn', delta: { fc: 20, fr: -5, spo2: -8 }, points: -40, quality: 'bad', feedback: "Piège fatal." }
+          { label: "Temporiser sans oxygène ni alerte", nextNodeId: 'end_warn', delta: { fc: 20, fr: -5, spo2: -8 }, points: -40, quality: 'bad', feedback: "fatal." }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 14 réussi — Rang Commandant Urgences !" },
@@ -597,12 +597,12 @@ export const SCENARIOS = [
             feedback: "Bon réflexe."
           },
           {
-            label: "Faire boire immédiatement pour « le réveiller » (piège)",
+            label: "Faire boire immédiatement pour « le réveiller »",
             nextNodeId: 'end_warn',
             delta: { fc: 4, fr: 1, spo2: -2 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : jamais de liquide pendant/juste après une rupture de conscience."
+            feedback: "jamais de liquide pendant/juste après une rupture de conscience."
           },
           {
             label: "Appeler directement les secours (15 / 112)",
@@ -627,17 +627,17 @@ export const SCENARIOS = [
             feedback: "Parfait."
           },
           {
-            label: "« Il était dans la lune » sans durée (piège)",
+            label: "« Il était dans la lune » sans durée",
             nextNodeId: 'end_warn',
             delta: { fc: 0, fr: 0, spo2: 0 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : la durée et le contexte sont indispensables."
+            feedback: "la durée et le contexte sont indispensables."
           }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 1 maîtrisé." },
-      end_warn: { terminal: true, summary: "Échec / débriefing : piège sur la prise en charge ou la traçabilité." }
+      end_warn: { terminal: true, summary: "Échec / débriefing : erreur de prise en charge ou la traçabilité." }
     }
   },
   {
@@ -666,12 +666,12 @@ export const SCENARIOS = [
             feedback: "Bonne caractérisation clinique."
           },
           {
-            label: "Ne rien tracer au dossier (piège)",
+            label: "Ne rien tracer au dossier",
             nextNodeId: 'end_warn',
             delta: { fc: 0, fr: 0, spo2: 0 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : le défaut de traçabilité nuit au suivi."
+            feedback: "le défaut de traçabilité nuit au suivi."
           }
         ]
       },
@@ -705,12 +705,12 @@ export const SCENARIOS = [
             feedback: "Parfait."
           },
           {
-            label: "Le secouer ou le retenir pour le faire revenir (piège)",
+            label: "Le secouer ou le retenir pour le faire revenir",
             nextNodeId: 'end_warn',
             delta: { fc: 14, fr: 2, spo2: -2 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : risque d'agitation ou de blessure."
+            feedback: "risque d'agitation ou de blessure."
           }
         ]
       },
@@ -727,17 +727,17 @@ export const SCENARIOS = [
             feedback: "Phase post-critique bien gérée."
           },
           {
-            label: "Donner un verre d'eau immédiatement (piège)",
+            label: "Donner un verre d'eau immédiatement",
             nextNodeId: 'end_warn',
             delta: { fc: 6, fr: 2, spo2: -2 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : risque de fausse route."
+            feedback: "risque de fausse route."
           }
         ]
       },
       end_ok: { terminal: true, summary: "Niveau 2 réussi." },
-      end_warn: { terminal: true, summary: "Échec Niveau 2 : piège sur la prise en charge." }
+      end_warn: { terminal: true, summary: "Échec Niveau 2 : erreur de prise en charge." }
     }
   },
   {
@@ -766,12 +766,12 @@ export const SCENARIOS = [
             feedback: "Bon réflexe."
           },
           {
-            label: "Mettre un objet dans la bouche (piège)",
+            label: "Mettre un objet dans la bouche",
             nextNodeId: 'end_warn',
             delta: { fc: 18, fr: -6, spo2: -6 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège interdit : étouffement."
+            feedback: "étouffement."
           },
           {
             label: "Appeler directement les secours (15 / 112)",
@@ -796,12 +796,12 @@ export const SCENARIOS = [
             feedback: "Parfait."
           },
           {
-            label: "Le relever et le faire boire (piège)",
+            label: "Le relever et le faire boire",
             nextNodeId: 'end_warn',
             delta: { fc: 8, fr: 4, spo2: -3 },
             points: 0,
             quality: 'bad',
-            feedback: "Piège : fausse route."
+            feedback: "fausse route."
           }
         ]
       },
@@ -835,12 +835,12 @@ export const SCENARIOS = [
             feedback: "Alerte immédiate déclenchée."
           },
           {
-            label: "Attendre 10 minutes de plus sans appeler (piège)",
+            label: "Attendre 10 minutes de plus sans appeler",
             nextNodeId: 'end_warn',
             delta: { fc: 18, fr: -5, spo2: -7 },
             points: -20,
             quality: 'bad',
-            feedback: "Piège critique : retard de prise en charge."
+            feedback: "critique : retard de prise en charge."
           }
         ]
       },
@@ -874,12 +874,12 @@ export const SCENARIOS = [
             feedback: "Séquence adaptée."
           },
           {
-            label: "Réévaluer dans 10 minutes sans alerte (piège)",
+            label: "Réévaluer dans 10 minutes sans alerte",
             nextNodeId: 'end_warn',
             delta: { fc: 16, fr: -5, spo2: -6 },
             points: -20,
             quality: 'bad',
-            feedback: "Piège : retard majeur."
+            feedback: "retard majeur."
           }
         ]
       },
@@ -1150,15 +1150,6 @@ const SYMPTOM_CHECKS = {
     ],
     correctIndex: 0,
     explanation: "La myoclonie palpébrale se caractérise par des battements rapides des paupières."
-  },
-  'spec-crise-severe-cyanose': {
-    options: [
-      'Coloration bleutée des lèvres (cyanose) avec crise prolongée',
-      'Simple bâillement sans trouble de conscience',
-      'Toux légère isolée sans convulsion'
-    ],
-    correctIndex: 0,
-    explanation: "La cyanose associée à une crise convulsive est un signe de gravité qui impose l'appel immédiat au 15 / 112."
   },
   'spec-non-classee': {
     options: [

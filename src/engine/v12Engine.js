@@ -107,7 +107,7 @@ export function buildVariant(scenario) {
       prompt,
       choices: shuffle([
         { label: good, nextNodeId: target, points: 20, quality: 'good', feedback: why },
-        { label: bad, nextNodeId: target, points: -10, quality: 'bad', feedback: `Piège. ${why}` }
+        { label: bad, nextNodeId: target, points: -10, quality: 'bad', feedback: why }
       ])
     };
   });

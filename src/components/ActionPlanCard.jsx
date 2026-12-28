@@ -2,25 +2,11 @@ import React from 'react';
 
 export default function ActionPlanCard({ plan }) {
   if (!plan) return null;
-
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
-    <section className="plan-card" id="plan-action-print-zone">
+    <section className="plan-card">
       <div className="plan-header">
-        <div>
-          <h3>{plan.title}</h3>
-          <span className="urgency-tag">{plan.urgencyNote}</span>
-        </div>
-        <button
-          type="button"
-          className="primary-btn btn-blue-beta no-print"
-          onClick={handlePrint}
-        >
-          Imprimer / Enregistrer en PDF
-        </button>
+        <h3>{plan.title}</h3>
+        <span className="urgency-tag">{plan.urgencyNote}</span>
       </div>
       <ol className="plan-steps">
         {plan.steps.map((step, i) => (

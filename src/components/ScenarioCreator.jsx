@@ -8,8 +8,8 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
   const [prompt, setPrompt] = useState("En contexte {context}, {name} ({ageLabel}) présente une crise inattendue.");
   const [goodChoice, setGoodChoice] = useState("Sécuriser, chronométrer et surveiller");
   const [goodFeedback, setGoodFeedback] = useState("Bon réflexe.");
-  const [badChoice, setBadChoice] = useState("Maintenir de force (piège)");
-  const [badFeedback, setBadFeedback] = useState("Piège : risque de blessure.");
+  const [badChoice, setBadChoice] = useState("Maintenir de force");
+  const [badFeedback, setBadFeedback] = useState("Risque de blessure.");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -57,8 +57,8 @@ export default function ScenarioCreator({ customScenarios, onCreate, onDelete })
         <div className="form-grid">
           <label>Choix adapté<input type="text" value={goodChoice} onChange={(e) => setGoodChoice(e.target.value)} /></label>
           <label>Retour bon<input type="text" value={goodFeedback} onChange={(e) => setGoodFeedback(e.target.value)} /></label>
-          <label>Piège<input type="text" value={badChoice} onChange={(e) => setBadChoice(e.target.value)} /></label>
-          <label>Retour piège<input type="text" value={badFeedback} onChange={(e) => setBadFeedback(e.target.value)} /></label>
+          <label>Réponse incorrecte<input type="text" value={badChoice} onChange={(e) => setBadChoice(e.target.value)} /></label>
+          <label>Retour incorrecte<input type="text" value={badFeedback} onChange={(e) => setBadFeedback(e.target.value)} /></label>
         </div>
         <button type="submit" className="primary-btn" style={{ marginTop: 14 }}>+ Ajouter au catalogue</button>
       </form>
