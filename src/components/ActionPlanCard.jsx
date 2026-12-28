@@ -2,7 +2,6 @@ import React from 'react';
 
 export default function ActionPlanCard({ plan }) {
   if (!plan) return null;
-
   return (
     <section className="plan-card">
       <div className="plan-header">

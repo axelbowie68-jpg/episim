@@ -6,53 +6,36 @@ export function buildActionPlan(child, space = 'family') {
     : 'Pas d’épilepsie connue : traiter comme une première crise à faire évaluer.';
 
   const commonSteps = [
-    'Chronométrer dès le début (heure + durée) et noter les signes observés.',
+    'Chronométrer dès le début (alerte à 5 min, échec critique à 10 min si crise persistante).',
     'Dégager l’environnement, protéger la tête, desserrer ce qui serre le cou.',
     'Ne jamais bloquer les mouvements ni mettre d’objet ou de liquide dans la bouche.',
-    'À l’arrêt des secousses, mettre en position latérale de sécurité (PLS) et surveiller la respiration.'
+    'À l’arrêt des secousses, mettre en PLS et surveiller la respiration.'
   ];
 
   const byGroup = {
     infant: {
       title: 'Plan d’action — Nourrisson (< 1 an)',
-      urgencyNote: 'Appel des secours (15 / 112) systématique recommandé chez le nourrisson.',
-      steps: [
-        'Vérifier la température (rechercher une fièvre / convulsion fébrile).',
-        'Maintenir les voies aériennes dégagées sans couvrir le visage ni secouer le bébé.',
-        ...commonSteps,
-        historyNote
-      ],
-      proFocus: `Profil ${weightText} : surveiller SpO2, fontanelle, signes infectieux et seuil de crise prolongée.`
+      urgencyNote: 'Appel des secours (15 / 112) systématique ; alerte renforcée dès 5 min.',
+      steps: ['Vérifier la température / fièvre.', ...commonSteps, historyNote],
+      proFocus: `Profil ${weightText} : surveiller SpO2, fontanelle, seuil 5 min / 10 min.`
     },
     toddler: {
       title: 'Plan d’action — Jeune enfant (1–5 ans)',
-      urgencyNote: 'Appeler le 15 / 112 si première crise, durée > 5 min, détresse respiratoire ou traumatisme.',
-      steps: [
-        'Sécuriser au sol ou sur surface basse ; surveiller un éventuel pic fébrile.',
-        ...commonSteps,
-        historyNote
-      ],
-      proFocus: `Profil ${weightText} : ABC, monitorage continu, préparation de la séquence d’urgence selon protocole.`
+      urgencyNote: 'Appeler le 15 / 112 si première crise, durée > 5 min ou traumatisme.',
+      steps: ['Sécuriser sur surface basse ; surveiller un pic fébrile.', ...commonSteps, historyNote],
+      proFocus: `Profil ${weightText} : ABC, monitorage continu, protocole d’urgence.`
     },
     school: {
       title: 'Plan d’action — Enfant (6–11 ans)',
-      urgencyNote: 'Vérifier le PAI scolaire si connu ; appeler le 15 / 112 si crise > 5 min ou blessure.',
-      steps: [
-        'Éloigner bureaux/cartables, rassurer les camarades et protéger l’intimité de l’enfant.',
-        ...commonSteps,
-        historyNote
-      ],
-      proFocus: `Profil ${weightText} : vérifier l’observance, les facteurs déclenchants et la récupération post-critique.`
+      urgencyNote: 'Vérifier le PAI scolaire ; appeler le 15 / 112 dès 5 min.',
+      steps: ['Éloigner bureaux/cartables, rassurer les camarades.', ...commonSteps, historyNote],
+      proFocus: `Profil ${weightText} : observance, déclencheurs et récupération post-critique.`
     },
     adolescent: {
       title: 'Plan d’action — Adolescent (12–17 ans)',
-      urgencyNote: 'Appeler le 15 / 112 si crise > 5 min, crises répétées sans réveil ou chute traumatique.',
-      steps: [
-        'Préserver la dignité et la sécurité de l’adolescent, dégager l’espace.',
-        ...commonSteps,
-        historyNote
-      ],
-      proFocus: `Profil ${weightText} : rechercher toxiques/sommeil/observance, traumatisme d’épaule ou morsure latérale.`
+      urgencyNote: 'Appeler le 15 / 112 dès 5 min, crises répétées ou chute.',
+      steps: ['Préserver la dignité et la sécurité, dégager l’espace.', ...commonSteps, historyNote],
+      proFocus: `Profil ${weightText} : toxiques/sommeil/observance, traumatisme d’épaule.`
     }
   };
 

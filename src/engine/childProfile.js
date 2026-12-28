@@ -12,7 +12,6 @@ export function computeAgeFromBirthDate(birthDateStr, referenceDate = new Date()
     years -= 1;
     months += 12;
   }
-
   if (years < 0) return null;
 
   const totalMonths = years * 12 + months;

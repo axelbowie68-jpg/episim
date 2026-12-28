@@ -19,9 +19,7 @@ export default function ChildBuilder({
     if (patch.birthDate !== undefined) {
       const nextAge = computeAgeFromBirthDate(patch.birthDate);
       next.ageInfo = nextAge;
-      if (nextAge) {
-        next.weightKg = estimateWeightKg(nextAge);
-      }
+      if (nextAge) next.weightKg = estimateWeightKg(nextAge);
     }
     onChange(next);
   };
@@ -32,13 +30,13 @@ export default function ChildBuilder({
         <div>
           <h2>
             {introMode
-              ? "Bienvenue sur Épi'Sim V9.2 — Crée ton enfant fictif pour commencer"
+              ? "Bienvenue sur Épi'Sim V11 — Crée ton enfant fictif pour commencer"
               : 'Menu de création — Profil enfant fictif'}
           </h2>
           <p className="muted">
             {introMode
-              ? 'Choisis les paramètres de l’enfant fictif (âge, poids, contexte). Ils serviront à adapter les normes médicales, les plans RCP/PLS et les scénarios.'
-              : 'Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle identifiante).'}
+              ? 'Paramètres de l’enfant fictif (âge, poids, contexte) pour adapter les normes, plans et scénarios.'
+              : 'Crée et sauvegarde plusieurs enfants fictifs (aucune donnée réelle).'}
           </p>
         </div>
         {ageInfo && (
@@ -65,7 +63,6 @@ export default function ChildBuilder({
                   <button
                     type="button"
                     className="chip-delete"
-                    title="Supprimer ce profil"
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteChild(sc.id);
@@ -83,14 +80,8 @@ export default function ChildBuilder({
       <div className="form-grid">
         <label>
           Prénom fictif
-          <input
-            type="text"
-            value={child.name}
-            onChange={(e) => updateField({ name: e.target.value })}
-            placeholder="Ex. Lucas"
-          />
+          <input type="text" value={child.name} onChange={(e) => updateField({ name: e.target.value })} />
         </label>
-
         <label>
           Sexe
           <select value={child.sex} onChange={(e) => updateField({ sex: e.target.value })}>
@@ -99,59 +90,30 @@ export default function ChildBuilder({
             <option value="U">Non précisé</option>
           </select>
         </label>
-
         <label>
           Date de naissance
-          <input
-            type="date"
-            value={child.birthDate}
-            onChange={(e) => updateField({ birthDate: e.target.value })}
-          />
+          <input type="date" value={child.birthDate} onChange={(e) => updateField({ birthDate: e.target.value })} />
         </label>
-
         <label>
           Poids (kg)
-          <input
-            type="number"
-            step="0.5"
-            min="2"
-            max="120"
-            value={child.weightKg}
-            onChange={(e) => updateField({ weightKg: Number(e.target.value) || 0 })}
-          />
+          <input type="number" step="0.5" min="2" max="120" value={child.weightKg} onChange={(e) => updateField({ weightKg: Number(e.target.value) || 0 })} />
         </label>
-
         <label>
           Contexte
-          <input
-            type="text"
-            value={child.context}
-            onChange={(e) => updateField({ context: e.target.value })}
-            placeholder="Maison, école, urgences..."
-          />
+          <input type="text" value={child.context} onChange={(e) => updateField({ context: e.target.value })} />
         </label>
-
         <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={child.knownEpilepsy}
-            onChange={(e) => updateField({ knownEpilepsy: e.target.checked })}
-          />
+          <input type="checkbox" checked={child.knownEpilepsy} onChange={(e) => updateField({ knownEpilepsy: e.target.checked })} />
           Épilepsie connue (protocole / PAI)
         </label>
       </div>
 
       <div className="builder-actions">
         <p className="summary-line">
-          Actif : <strong>{child.name || 'Enfant'}</strong> · {sexLabel(child.sex)} ·{' '}
-          {ageInfo ? ageInfo.label : 'Date invalide'} · {child.weightKg} kg
+          Actif : <strong>{child.name || 'Enfant'}</strong> · {sexLabel(child.sex)} · {ageInfo ? ageInfo.label : 'Date invalide'} · {child.weightKg} kg
         </p>
         {introMode && onConfirmStart ? (
-          <button
-            type="button"
-            className="primary-btn intro-start-btn"
-            onClick={onConfirmStart}
-          >
+          <button type="button" className="primary-btn intro-start-btn" onClick={onConfirmStart}>
             Commencer le simulateur →
           </button>
         ) : (

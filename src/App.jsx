@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SCENARIOS, computeLevelInfo } from './data/scenarios.js';
 import {
+  ALERT_5MIN_SEC,
+  applyElapsedTick,
   createInitialState,
   getRecommendedChoiceIndex,
   stepSimulation,
@@ -16,6 +18,8 @@ import FeedbackSection from './components/FeedbackSection.jsx';
 import ScenarioCreator from './components/ScenarioCreator.jsx';
 import Monitor from './components/Monitor.jsx';
 import V10Quiz from './components/V10Quiz.jsx';
+import StatsDashboard from './components/StatsDashboard.jsx';
+import VitalsEvolutionChart from './components/VitalsEvolutionChart.jsx';
 
 function defaultBirthDateForYears(n) {
   const d = new Date();
@@ -49,9 +53,18 @@ const DEFAULT_CHILD = (() => {
   };
 })();
 
+const EMPTY_STATS = {
+  successes: 0,
+  failures: 0,
+  emergencies: 0,
+  totalTimeSec: 0,
+  byChild: {},
+  runs: []
+};
+
 export default function App() {
   const [hasCreatedChild, setHasCreatedChild] = useState(
-    () => localStorage.getItem('episim_onboarded_v9') === 'true'
+    () => localStorage.getItem('episim_onboarded_v11') === 'true' || localStorage.getItem('episim_onboarded_v9') === 'true'
   );
   const [activeTab, setActiveTab] = useState('simulations');
   const [space, setSpace] = useState('family');
@@ -83,6 +96,14 @@ export default function App() {
     }
   });
 
+  const [stats, setStats] = useState(() => {
+    try {
+      return { ...EMPTY_STATS, ...JSON.parse(localStorage.getItem('episim_stats_v11') || '{}') };
+    } catch {
+      return EMPTY_STATS;
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem('episim_children', JSON.stringify(savedChildren));
   }, [savedChildren]);
@@ -94,6 +115,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('episim_feedbacks', JSON.stringify(feedbacks));
   }, [feedbacks]);
+
+  useEffect(() => {
+    localStorage.setItem('episim_stats_v11', JSON.stringify(stats));
+  }, [stats]);
 
   const activeChildRaw = savedChildren.find((c) => c.id === activeChildId) || savedChildren[0] || DEFAULT_CHILD;
   const child = useMemo(() => hydrateChild(activeChildRaw), [activeChildRaw]);
@@ -119,7 +144,7 @@ export default function App() {
   };
 
   const confirmOnboardingChild = () => {
-    localStorage.setItem('episim_onboarded_v9', 'true');
+    localStorage.setItem('episim_onboarded_v11', 'true');
     setHasCreatedChild(true);
     setActiveTab('simulations');
   };
@@ -131,15 +156,60 @@ export default function App() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
-  const [runs, setRuns] = useState(() => { try { return JSON.parse(localStorage.getItem('episim_runs_v10') || '[]'); } catch { return []; } });
-  const recordedRun = useRef(false);
-  useEffect(() => { localStorage.setItem('episim_runs_v10', JSON.stringify(runs)); }, [runs]);
+  const recordedRunRef = useRef(false);
 
   const levelInfo = useMemo(() => computeLevelInfo(xp), [xp]);
 
+  const recordCompletion = (nextState, durationSec) => {
+    if (recordedRunRef.current) return;
+    const isEnded =
+      nextState.stoppedByEmergency ||
+      nextState.failedByTimeout ||
+      nextState.scenario.nodes[nextState.currentNodeId]?.terminal;
+    if (!isEnded) return;
+
+    recordedRunRef.current = true;
+    setIsRunning(false);
+
+    const status = nextState.outcomeStatus || (nextState.stoppedByEmergency ? 'emergency' : 'success');
+    const gainedXp = status === 'failure' ? Math.round(nextState.scenario.xp * 0.25) : nextState.scenario.xp;
+    const newXp = xp + gainedXp;
+    setXp(newXp);
+    localStorage.setItem('episim_xp', String(newXp));
+
+    const cid = nextState.childProfile?.id || activeChildId;
+    setStats((prev) => {
+      const prevChild = prev.byChild?.[cid] || { successes: 0, failures: 0, emergencies: 0, totalTimeSec: 0 };
+      const nextChild = {
+        successes: prevChild.successes + (status === 'success' ? 1 : 0),
+        failures: prevChild.failures + (status === 'failure' ? 1 : 0),
+        emergencies: prevChild.emergencies + (status === 'emergency' ? 1 : 0),
+        totalTimeSec: prevChild.totalTimeSec + durationSec
+      };
+      return {
+        successes: prev.successes + (status === 'success' ? 1 : 0),
+        failures: prev.failures + (status === 'failure' ? 1 : 0),
+        emergencies: prev.emergencies + (status === 'emergency' ? 1 : 0),
+        totalTimeSec: prev.totalTimeSec + durationSec,
+        byChild: { ...(prev.byChild || {}), [cid]: nextChild },
+        runs: [
+          {
+            id: `run-${Date.now()}`,
+            date: new Date().toLocaleDateString('fr-FR'),
+            title: nextState.scenario.title,
+            status,
+            durationSec,
+            score: nextState.score
+          },
+          ...(prev.runs || [])
+        ].slice(0, 100)
+      };
+    });
+  };
+
   useEffect(() => {
     if (!isRunning || !simState) return;
-    if (simState.stoppedByEmergency) {
+    if (simState.stoppedByEmergency || simState.failedByTimeout) {
       setIsRunning(false);
       return;
     }
@@ -148,31 +218,27 @@ export default function App() {
       setIsRunning(false);
       return;
     }
-    const id = setInterval(() => setElapsedSec((t) => t + 1), 1000);
+
+    const id = setInterval(() => {
+      setElapsedSec((prevSec) => {
+        const nextSec = prevSec + 1;
+        setSimState((curr) => {
+          if (!curr) return curr;
+          const ticked = applyElapsedTick(curr, nextSec);
+          if (ticked.failedByTimeout) {
+            recordCompletion(ticked, nextSec);
+          }
+          return ticked;
+        });
+        return nextSec;
+      });
+    }, 1000);
+
     return () => clearInterval(id);
   }, [isRunning, simState]);
 
-  const finalizeXpIfEnded = (nextState) => {
-    const isEnded =
-      nextState.stoppedByEmergency ||
-      nextState.scenario.nodes[nextState.currentNodeId]?.terminal;
-    if (isEnded) {
-      setIsRunning(false);
-      if (!recordedRun.current) {
-        recordedRun.current = true;
-        const assessed = nextState.history.filter(h => h.quality === 'good' || h.quality === 'bad');
-        const good = assessed.filter(h => h.quality === 'good').length;
-        const bad = assessed.filter(h => h.quality === 'bad').length;
-        setRuns(list => [{ id: `${Date.now()}-${nextState.scenario.id}`, childId: nextState.childProfile.id, childName: nextState.childProfile.name, scenarioId: nextState.scenario.id, scenarioTitle: nextState.scenario.title, durationSec: elapsedSec, success: assessed.length ? Math.round(good / assessed.length * 100) : 0, failure: assessed.length ? Math.round(bad / assessed.length * 100) : 0, date: new Date().toISOString() }, ...list]);
-      }
-      const newXp = xp + nextState.scenario.xp;
-      setXp(newXp);
-      localStorage.setItem('episim_xp', String(newXp));
-    }
-  };
-
   const startScenario = (scenario, guidedMode = false) => {
-    recordedRun.current = false;
+    recordedRunRef.current = false;
     setSimState(createInitialState(scenario, child, { guidedMode }));
     setElapsedSec(0);
     setIsRunning(true);
@@ -183,21 +249,13 @@ export default function App() {
     if (currentScenario.category === 'special') {
       const specials = allScenarios.filter((s) => s.category === 'special');
       const idx = specials.findIndex((s) => s.id === currentScenario.id);
-      if (idx >= 0 && idx + 1 < specials.length) {
-        return specials[idx + 1];
-      }
-      return specials[0] || null;
+      return idx >= 0 && idx + 1 < specials.length ? specials[idx + 1] : specials[0] || null;
     }
-
     const pool = allScenarios
       .filter((s) => s.category !== 'special' && (s.space === space || s.space === 'both'))
       .sort((a, b) => (a.levelRequired || 1) - (b.levelRequired || 1));
-
     const idx = pool.findIndex((s) => s.id === currentScenario.id);
-    if (idx >= 0 && idx + 1 < pool.length) {
-      return pool[idx + 1];
-    }
-    return pool[0] || null;
+    return idx >= 0 && idx + 1 < pool.length ? pool[idx + 1] : pool[0] || null;
   };
 
   const handleNextScenario = () => {
@@ -220,19 +278,19 @@ export default function App() {
   const handleChoice = (idx) => {
     const next = stepSimulation(simState, idx, elapsedSec);
     setSimState(next);
-    finalizeXpIfEnded(next);
+    recordCompletion(next, elapsedSec);
   };
 
   const handleEmergencyStop = () => {
     const next = triggerEmergencyCall(simState, elapsedSec);
     setSimState(next);
-    finalizeXpIfEnded(next);
+    recordCompletion(next, elapsedSec);
   };
 
   const handleDoNothing = () => {
     const next = triggerDoNothing(simState, elapsedSec);
     setSimState(next);
-    finalizeXpIfEnded(next);
+    recordCompletion(next, elapsedSec);
   };
 
   const toggleGuidedMode = () => {
@@ -250,8 +308,8 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1>Épi'Sim <span className="badge">V10</span></h1>
-            <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer le simulateur</p>
+            <h1>Épi'Sim <span className="badge">V11</span></h1>
+            <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
         <main>
@@ -275,12 +333,10 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Épi'Sim <span className="badge">V10</span></h1>
-          <p className="subtitle">Parcours XP · 12 Scénarios spéciaux · Normes, RCP & PLS · Avis</p>
+          <h1>Épi'Sim <span className="badge">V11</span></h1>
+          <p className="subtitle">Pièges V10/V11 · Stats · Courbes BPM/SpO₂/FR · Seuils 5 min & 10 min</p>
         </div>
-        <div className="xp-pill">
-          Niveau {levelInfo.level} · {xp} XP
-        </div>
+        <div className="xp-pill">Niveau {levelInfo.level} · {xp} XP</div>
       </header>
 
       {!simState ? (
@@ -305,53 +361,29 @@ export default function App() {
           </div>
 
           <nav className="main-menu" aria-label="Menu principal">
-            <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>
-              Simulations
-            </button>
-            <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>
-              Scénarios spéciaux (12)
-            </button>
-            <button className={activeTab === 'guides' ? 'active' : ''} onClick={() => setActiveTab('guides')}>
-              Normes, RCP & PLS
-            </button>
-            <button className={activeTab === 'plan' ? 'active' : ''} onClick={() => setActiveTab('plan')}>
-              Plan d’action
-            </button>
-            <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>
-              Enfants
-            </button>
-            <button className={activeTab === 'creator' ? 'active' : ''} onClick={() => setActiveTab('creator')}>
-              Créer scénario
-            </button>
-            <button className={activeTab === 'feedback' ? 'active' : ''} onClick={() => setActiveTab('feedback')}>
-              Donner un avis
-            </button>
-            <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Questions pièges V10</button>
+            <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>Simulations</button>
+            <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>Spéciaux (12)</button>
+            <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Quiz & Pièges</button>
             <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>Statistiques</button>
+            <button className={activeTab === 'guides' ? 'active' : ''} onClick={() => setActiveTab('guides')}>Normes, RCP & PLS</button>
+            <button className={activeTab === 'plan' ? 'active' : ''} onClick={() => setActiveTab('plan')}>Plan d’action</button>
+            <button className={activeTab === 'child' ? 'active' : ''} onClick={() => setActiveTab('child')}>Enfants</button>
+            <button className={activeTab === 'creator' ? 'active' : ''} onClick={() => setActiveTab('creator')}>Créer</button>
+            <button className={activeTab === 'feedback' ? 'active' : ''} onClick={() => setActiveTab('feedback')}>Avis</button>
           </nav>
 
           {(activeTab === 'simulations' || activeTab === 'plan') && (
             <div className="space-switch">
-              <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>
-                Espace Familles
-              </button>
-              <button className={space === 'pro' ? 'active' : ''} onClick={() => setSpace('pro')}>
-                Espace Professionnels
-              </button>
+              <button className={space === 'family' ? 'active' : ''} onClick={() => setSpace('family')}>Espace Familles</button>
+              <button className={space === 'pro' ? 'active' : ''} onClick={() => setSpace('pro')}>Espace Professionnels</button>
             </div>
           )}
 
           <div className="active-child-banner">
-            <span>
-              Enfant actif : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)
-            </span>
+            <span>Enfant actif : <strong>{child.name}</strong> ({sexLabel(child.sex)}, {child.ageInfo?.label || '—'}, {child.weightKg} kg)</span>
             <div className="banner-actions">
               <label className="unlock-toggle">
-                <input
-                  type="checkbox"
-                  checked={unlockAll}
-                  onChange={(e) => setUnlockAll(e.target.checked)}
-                />
+                <input type="checkbox" checked={unlockAll} onChange={(e) => setUnlockAll(e.target.checked)} />
                 Mode test (tout débloquer)
               </label>
               {activeTab !== 'child' && (
@@ -361,37 +393,19 @@ export default function App() {
           </div>
 
           {activeTab === 'child' && (
-            <ChildBuilder
-              child={child}
-              savedChildren={savedChildren}
-              activeChildId={activeChildId}
-              onSelectChild={setActiveChildId}
-              onChange={updateActiveChild}
-              onSaveNew={saveNewChild}
-              onDeleteChild={deleteChild}
-            />
+            <ChildBuilder child={child} savedChildren={savedChildren} activeChildId={activeChildId} onSelectChild={setActiveChildId} onChange={updateActiveChild} onSaveNew={saveNewChild} onDeleteChild={deleteChild} />
           )}
-
-          {activeTab === 'guides' && <MedicalGuides child={child} />}
           {activeTab === 'quiz' && <V10Quiz />}
-          {activeTab === 'stats' && <section className="card"><h2>Statistiques de {child.name}</h2><p className="muted">Résultats enregistrés sur cet appareil pour ce profil.</p>{(() => { const own = runs.filter(r => r.childId === child.id); const totalTime = own.reduce((sum, r) => sum + r.durationSec, 0); const avg = own.length ? Math.round(own.reduce((sum, r) => sum + r.success, 0) / own.length) : 0; const fmt = n => `${String(Math.floor(n / 60)).padStart(2,'0')}:${String(n % 60).padStart(2,'0')}`; return <><div className="stats-grid"><div><span>Scénarios terminés</span><strong>{own.length}</strong></div><div><span>Réussite moyenne</span><strong>{avg} %</strong></div><div><span>Échec moyen</span><strong>{own.length ? 100-avg : 0} %</strong></div><div><span>Temps cumulé</span><strong>{fmt(totalTime)}</strong></div></div>{own.length ? <><div className="donut-wrap"><div className="donut" style={{'--success': `${avg}%`}}><strong>{avg}%</strong><small>réussite</small></div><div className="donut-legend"><span>🟢 Réussite : {avg}%</span><span>🔴 Échec : {100-avg}%</span></div></div><h3>Historique des scénarios</h3><ul className="history-list">{own.map(r => <li key={r.id}><strong>{r.scenarioTitle}</strong><div className="feedback">Réussite {r.success}% · Échec {r.failure}% · Temps {fmt(r.durationSec)} · {new Date(r.date).toLocaleDateString('fr-FR')}</div><div className="time-share">Part du temps cumulé : {totalTime ? Math.round(r.durationSec / totalTime * 100) : 0}%</div></li>)}</ul></> : <p>Aucun scénario terminé pour ce profil pour le moment.</p>}</>; })()}</section>}
-
-          {activeTab === 'plan' && <ActionPlanCard plan={actionPlan} />}
-
-          {activeTab === 'feedback' && (
-            <FeedbackSection
-              feedbacks={feedbacks}
-              onAddFeedback={(fb) => setFeedbacks((list) => [fb, ...list])}
-              onDeleteFeedback={(id) => setFeedbacks((list) => list.filter((f) => f.id !== id))}
-            />
+          {activeTab === 'stats' && (
+            <StatsDashboard stats={stats} activeChildId={activeChildId} childrenList={savedChildren} onResetStats={() => setStats(EMPTY_STATS)} />
           )}
-
+          {activeTab === 'guides' && <MedicalGuides child={child} />}
+          {activeTab === 'plan' && <ActionPlanCard plan={actionPlan} />}
+          {activeTab === 'feedback' && (
+            <FeedbackSection feedbacks={feedbacks} onAddFeedback={(fb) => setFeedbacks((l) => [fb, ...l])} onDeleteFeedback={(id) => setFeedbacks((l) => l.filter((f) => f.id !== id))} />
+          )}
           {activeTab === 'creator' && (
-            <ScenarioCreator
-              customScenarios={customScenarios}
-              onCreate={(sc) => setCustomScenarios((list) => [sc, ...list])}
-              onDelete={(id) => setCustomScenarios((list) => list.filter((s) => s.id !== id))}
-            />
+            <ScenarioCreator customScenarios={customScenarios} onCreate={(sc) => setCustomScenarios((l) => [sc, ...l])} onDelete={(id) => setCustomScenarios((l) => l.filter((s) => s.id !== id))} />
           )}
 
           {activeTab === 'simulations' && (
@@ -400,31 +414,15 @@ export default function App() {
                 const locked = !unlockAll && xp < (sc.minXp || 0);
                 return (
                   <article key={sc.id} className={`card ${locked ? 'locked-card' : ''}`}>
-                    <div className="card-meta">
-                      <span className="tag">{sc.difficulty}</span>
-                      <span className="xp-tag">+{sc.xp} XP</span>
-                    </div>
+                    <div className="card-meta"><span className="tag">{sc.difficulty}</span><span className="xp-tag">+{sc.xp} XP</span></div>
                     <h2>{sc.title}</h2>
-                    <p>
-                      {locked
-                        ? `Débloqué à ${sc.minXp} XP (tu as ${xp} XP).`
-                        : `Enfant : ${child.name} (${sexLabel(child.sex)}, ${child.ageInfo?.label || '—'}, ${child.weightKg} kg)`}
-                    </p>
+                    <p>{locked ? `Débloqué à ${sc.minXp} XP.` : `Enfant : ${child.name} (${child.weightKg} kg)`}</p>
                     <div className="card-btn-group">
-                      <button
-                        className="primary-btn"
-                        disabled={locked}
-                        onClick={() => startScenario(sc, false)}
-                      >
-                        {locked ? `Verrouillé (${sc.minXp} XP requis)` : 'Lancer'}
+                      <button className="primary-btn" disabled={locked} onClick={() => startScenario(sc, false)}>
+                        {locked ? `Verrouillé (${sc.minXp} XP)` : 'Lancer'}
                       </button>
                       {!locked && (
-                        <button
-                          className="guide-launch-btn"
-                          onClick={() => startScenario(sc, true)}
-                        >
-                          Mode guidé
-                        </button>
+                        <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>Mode guidé</button>
                       )}
                     </div>
                   </article>
@@ -437,19 +435,12 @@ export default function App() {
             <section className="catalog">
               {specialFiltered.map((sc) => (
                 <article key={sc.id} className="card special-card">
-                  <div className="card-meta">
-                    <span className="tag special-tag">Spécial</span>
-                    <span className="xp-tag">+{sc.xp} XP</span>
-                  </div>
+                  <div className="card-meta"><span className="tag special-tag">Spécial</span><span className="xp-tag">+{sc.xp} XP</span></div>
                   <h2>{sc.title}</h2>
                   <p className="special-desc">{sc.description}</p>
                   <div className="card-btn-group">
-                    <button className="primary-btn" onClick={() => startScenario(sc, false)}>
-                      Lancer
-                    </button>
-                    <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>
-                      Mode guidé
-                    </button>
+                    <button className="primary-btn" onClick={() => startScenario(sc, false)}>Lancer</button>
+                    <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>Mode guidé</button>
                   </div>
                 </article>
               ))}
@@ -459,19 +450,14 @@ export default function App() {
       ) : (
         <main className="sim-layout">
           <div className="sim-top">
-            <button className="ghost-btn" onClick={() => { setSimState(null); setIsRunning(false); }}>
-              ← Retour au menu
-            </button>
+            <button className="ghost-btn" onClick={() => { setSimState(null); setIsRunning(false); }}>← Retour au menu</button>
             <div className="sim-top-right">
-              {!simState.stoppedByEmergency && (
-                <button
-                  className={`ghost-btn ${simState.guidedMode ? 'guide-active-btn' : ''}`}
-                  onClick={toggleGuidedMode}
-                >
+              {!simState.stoppedByEmergency && !simState.failedByTimeout && (
+                <button className={`ghost-btn ${simState.guidedMode ? 'guide-active-btn' : ''}`} onClick={toggleGuidedMode}>
                   {simState.guidedMode ? 'Guidage app : ON' : 'Guidage app : OFF'}
                 </button>
               )}
-              {!simState.stoppedByEmergency && (
+              {!simState.stoppedByEmergency && !simState.failedByTimeout && (
                 <button className="ghost-btn" onClick={() => setIsRunning((r) => !r)}>
                   {isRunning ? 'Pause' : 'Reprendre'}
                 </button>
@@ -479,67 +465,71 @@ export default function App() {
             </div>
           </div>
 
+          {elapsedSec >= ALERT_5MIN_SEC && !simState.failedByTimeout && !simState.stoppedByEmergency && (
+            <div className="alert-5min-banner">
+              <strong>ALERTE 5 MINUTES :</strong> Crise convulsive persistante — appelez immédiatement le 15 / 112 (échec automatique à 10 min).
+            </div>
+          )}
+
           <h2>{simState.scenario.title}</h2>
-          <p className="muted">
-            {simState.childProfile.name} · {sexLabel(simState.childProfile.sex)} · {simState.childProfile.ageInfo?.label} · {simState.childProfile.weightKg} kg
-          </p>
+          <p className="muted">{simState.childProfile.name} · {simState.childProfile.ageInfo?.label} · {simState.childProfile.weightKg} kg</p>
 
           <Monitor vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
 
           {(() => {
             const isEmergencyStop = simState.stoppedByEmergency;
-            const node = isEmergencyStop ? null : simState.scenario.nodes[simState.currentNodeId];
+            const isTimeoutFail = simState.failedByTimeout;
+            const node = isEmergencyStop || isTimeoutFail ? null : simState.scenario.nodes[simState.currentNodeId];
 
-            if (isEmergencyStop || node?.terminal) {
-              const summary = isEmergencyStop
+            if (isEmergencyStop || isTimeoutFail || node?.terminal) {
+              const title = isTimeoutFail
+                ? 'Échec — Crise convulsive persistante à 10 minutes'
+                : isEmergencyStop
+                ? 'Simulation stoppée — Secours appelés (15 / 112)'
+                : 'Débriefing final';
+              const summary = isTimeoutFail
+                ? 'La crise a duré 10 minutes sans résolution : échec critique enregistré dans les statistiques.'
+                : isEmergencyStop
                 ? simState.emergencyOutcome.summary
                 : node.summary;
 
               return (
                 <section className="debrief-card">
-                  <h3>{isEmergencyStop ? 'Simulation stoppée — Secours appelés (15 / 112)' : 'Débriefing final'}</h3>
+                  <h3>{title}</h3>
                   <p className="summary">{summary}</p>
+                  <p className="score">
+                    Score : {simState.score} pts · Temps consommé : <strong>{elapsedSec}s</strong>
+                  </p>
+
+                  <VitalsEvolutionChart timeline={simState.vitalsTimeline} history={simState.history} />
                   <ActionPlanCard plan={buildActionPlan(simState.childProfile, space)} />
-                  <p className="score">Score de décision : {simState.score} pts · +{simState.scenario.xp} XP ajoutés · Temps consommé : {String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:{String(elapsedSec % 60).padStart(2, '0')}</p>
+
                   <ul className="history-list">
                     {simState.history.map((h, i) => (
                       <li key={i} className={h.quality}>
-                        <strong>T+{h.timeSec}s :</strong> {h.choiceLabel}
+                        <strong>T+{h.timeSec}s (durée étape : {h.spentSec ?? 0}s) :</strong> {h.choiceLabel}
                         <div className="feedback">{h.feedback}</div>
                       </li>
                     ))}
                   </ul>
+
                   <div className="card-btn-group">
-                    <button className="primary-btn" onClick={handleNextScenario}>
-                      Scénario suivant →
-                    </button>
-                    <button className="secondary-btn" onClick={() => startScenario(simState.scenario, simState.guidedMode)}>
-                      Rejouer ce scénario
-                    </button>
-                    <button className="guide-launch-btn" onClick={() => startScenario(simState.scenario, true)}>
-                      Rejouer en mode guidé
-                    </button>
+                    <button className="primary-btn" onClick={handleNextScenario}>Scénario suivant →</button>
+                    <button className="secondary-btn" onClick={() => startScenario(simState.scenario, simState.guidedMode)}>Rejouer ce scénario</button>
+                    <button className="guide-launch-btn" onClick={() => startScenario(simState.scenario, true)}>Rejouer en mode guidé</button>
                   </div>
                 </section>
               );
             }
 
             const recommendedIdx = getRecommendedChoiceIndex(node);
-
             return (
               <>
                 {simState.guidedMode && (
                   <div className="guide-banner">
-                    <div>
-                      <strong>Guide de l'app :</strong>{' '}
-                      {node.guideHint || "Suis l'option recommandée mise en avant ci-dessous."}
-                    </div>
+                    <div><strong>Guide de l'app :</strong> {node.guideHint}</div>
                     {recommendedIdx >= 0 && (
-                      <button
-                        type="button"
-                        className="guide-apply-btn"
-                        onClick={() => handleChoice(recommendedIdx)}
-                      >
+                      <button type="button" className="guide-apply-btn" onClick={() => handleChoice(recommendedIdx)}>
                         Appliquer le conseil →
                       </button>
                     )}
@@ -552,11 +542,7 @@ export default function App() {
                     {node.choices.map((c, idx) => {
                       const isRec = simState.guidedMode && idx === recommendedIdx;
                       return (
-                        <button
-                          key={idx}
-                          className={`choice-btn ${isRec ? 'recommended-choice' : ''}`}
-                          onClick={() => handleChoice(idx)}
-                        >
+                        <button key={idx} className={`choice-btn ${isRec ? 'recommended-choice' : ''}`} onClick={() => handleChoice(idx)}>
                           {isRec && <span className="rec-badge">Recommandé</span>}
                           {c.label}
                         </button>
@@ -566,12 +552,8 @@ export default function App() {
                 </section>
 
                 <div className="quick-actions-bar">
-                  <button type="button" className="nothing-btn" onClick={handleDoNothing}>
-                    Ne rien faire (laisser évoluer)
-                  </button>
-                  <button type="button" className="emergency-btn" onClick={handleEmergencyStop}>
-                    Appeler les secours (15 / 112) — Stopper
-                  </button>
+                  <button type="button" className="nothing-btn" onClick={handleDoNothing}>Ne rien faire (laisser évoluer)</button>
+                  <button type="button" className="emergency-btn" onClick={handleEmergencyStop}>Appeler les secours (15 / 112) — Stopper</button>
                 </div>
               </>
             );

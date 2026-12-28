@@ -43,42 +43,40 @@ export function buildRcpPlan(ageGroup) {
       title: 'Plan RCP — Nourrisson (< 1 an)',
       alert: 'Appeler immédiatement le 15 / 112 (ou faire appeler) dès l’absence de réaction et de respiration normale.',
       steps: [
-        'Vérifier la sécurité de la zone et stimuler doucement le nourrisson (taper la plante des pieds / appeler).',
-        'Libérer les voies aériennes : tête en position neutre (sans hyperextension), observer la poitrine pendant 10 s max.',
-        'S’il ne respire pas normalement : effectuer 5 insufflations initiales douces (bouche-à-bouche-et-nez).',
-        'Débuter les compressions thoraciques : 2 doigts au centre du thorax (ou 2 pouces encerclants si 2 secouristes), rythme 100–120/min.',
-        'Alterner 15 compressions / 2 insufflations (ou 30/2 si secouriste seul sans formation pédiatrique spécifique) jusqu’à l’arrivée des secours.'
+        'Vérifier la sécurité de la zone et stimuler doucement le nourrisson.',
+        'Libérer les voies aériennes : tête en position neutre, observer la poitrine pendant 10 s max.',
+        'Absence de respiration normale : 5 insufflations initiales douces.',
+        'Compressions thoraciques : 2 doigts au centre du thorax, rythme 100–120/min.',
+        'Alterner 15/2 (ou 30/2) jusqu’à l’arrivée des secours.'
       ],
-      disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation certifiée aux gestes de premiers secours (PSC / AFGSU).'
+      disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation PSC / AFGSU.'
     };
   }
-
   if (ageGroup === 'adolescent') {
     return {
       title: 'Plan RCP — Adolescent (12–17 ans)',
       alert: 'Appeler immédiatement le 15 / 112 et demander un défibrillateur (DAE).',
       steps: [
-        'Sécuriser la zone, vérifier la réactivité (secouer doucement les épaules, poser une question simple).',
-        'Libérer les voies aériennes (bascule prudente de la tête en arrière, menton soulevé) et vérifier la respiration sur 10 s max.',
-        'Absence de respiration normale : alerter le 15 / 112 (haut-parleur) et poser un DAE dès qu’il est disponible.',
-        'Réaliser les compressions thoraciques au centre du thorax, bras tendus, rythme 100–120/min (profondeur 5–6 cm).',
-        'Alterner 30 compressions / 2 insufflations si formé et protégé ; sinon compressions continues sans interruption jusqu’aux secours.'
+        'Sécuriser la zone, vérifier la réactivité.',
+        'Libérer les voies aériennes et vérifier la respiration sur 10 s max.',
+        'Alerter le 15 / 112 et poser un DAE dès que disponible.',
+        'Compressions thoraciques au centre du thorax, rythme 100–120/min (5–6 cm).',
+        'Alterner 30 compressions / 2 insufflations si formé ; sinon compressions continues.'
       ],
-      disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation certifiée aux gestes de premiers secours (PSC / AFGSU).'
+      disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation PSC / AFGSU.'
     };
   }
-
   return {
     title: 'Plan RCP — Enfant (1–11 ans)',
-    alert: 'Appeler immédiatement le 15 / 112 et demander un défibrillateur (DAE) si disponible.',
+    alert: 'Appeler immédiatement le 15 / 112 et demander un défibrillateur (DAE).',
     steps: [
       'Sécuriser la zone et vérifier la réactivité de l’enfant.',
-      'Libérer les voies aériennes (bascule douce de la tête en arrière, menton soulevé) et vérifier la respiration pendant 10 s max.',
-      'S’il ne respire pas normalement : effectuer 5 insufflations initiales adaptées.',
-      'Réaliser les compressions thoraciques au centre du sternum (1 main ou 2 selon la taille de l’enfant), rythme 100–120/min.',
-      'Alterner 15 compressions / 2 insufflations (ou 30/2 si secouriste seul) et suivre les instructions du DAE dès son arrivée.'
+      'Libérer les voies aériennes et vérifier la respiration pendant 10 s max.',
+      '5 insufflations initiales si respiration absente/anormale.',
+      'Compressions thoraciques au centre du sternum, rythme 100–120/min.',
+      'Alterner 15/2 (ou 30/2) et suivre le DAE.'
     ],
-    disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation certifiée aux gestes de premiers secours (PSC / AFGSU).'
+    disclaimer: 'Repère pédagogique illustratif — ne remplace pas une formation PSC / AFGSU.'
   };
 }
 
@@ -86,22 +84,20 @@ export function buildPlsPlan(ageGroup) {
   const isInfant = ageGroup === 'infant';
   return {
     title: isInfant ? 'Plan PLS — Nourrisson (< 1 an)' : 'Plan PLS — Enfant / Adolescent',
-    note: 'À utiliser uniquement si l’enfant est inconscient MAIS respire normalement (par exemple après l’arrêt des secousses d’une crise).',
+    note: 'Uniquement si l’enfant est inconscient MAIS respire normalement.',
     steps: isInfant
       ? [
-          'Vérifier que la respiration est régulière et présente.',
-          'Installer le nourrisson sur le côté (en position stable, dos soutenu par une couverture roulée si besoin).',
-          'Garder la tête légèrement inclinée vers le bas en position neutre pour permettre l’écoulement des sécrétions.',
-          'Ne pas couvrir le visage, couvrir le corps pour éviter le refroidissement.',
-          'Surveiller la respiration en continu et appeler le 15 / 112.'
+          'Vérifier la respiration régulière.',
+          'Installer sur le côté en position stable.',
+          'Maintenir la tête en position neutre vers le bas.',
+          'Surveiller en continu et appeler le 15 / 112.'
         ]
       : [
-          'Retirer lunettes ou objets gênants, desserrer le col et la ceinture.',
-          'Placer le bras le plus proche de vous à angle droit, paume vers le haut.',
-          'Amener l’autre main contre l’oreille de l’enfant située de votre côté et plier la jambe opposée.',
-          'Faire pivoter doucement l’enfant sur le côté en maintenant sa tête et sa nuque alignées.',
-          'Stabiliser la jambe supérieure fléchie, ouvrir délicatement la bouche vers le sol et surveiller la respiration jusqu’au réveil complet ou l’arrivée des secours.'
+          'Retirer lunettes/objets gênants, desserrer le col.',
+          'Bras proche à angle droit, main opposée contre l’oreille, jambe opposée pliée.',
+          'Pivoter doucement sur le côté en maintenant tête et nuque alignées.',
+          'Surveiller la respiration jusqu’au réveil complet ou l’arrivée des secours.'
         ],
-    disclaimer: 'En cas de doute sur la respiration ou si elle s’arrête : basculer sur le dos et suivre le plan RCP.'
+    disclaimer: 'Si la respiration s’arrête : basculer sur le dos et suivre le plan RCP.'
   };
 }

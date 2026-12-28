@@ -1,23 +1,13 @@
-# Épi'Sim V9.2
+# Épi'Sim V11
 
-Version complète **V9.2** du simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
+Version complète **V11** du simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
 
-## Nouveautés V9.2
-- **Bouton « Scénario suivant » en fin de scénario** : remplace le bouton « Reprendre » dans la zone de fin de scénario (tout en gardant les options « Rejouer ce scénario » et « Rejouer en mode guidé »).
-- **Nouvelles questions ajoutées** :
-  - Parcours en 4 étapes (`step1` → `step2` → `step3` → `step4`) sur les 12 **Scénarios spéciaux** (sécurité/chronométrage, bilan respiratoire/traumatique, antécédents/PAI/déclencheurs, transmission/orientation).
-  - Enrichissement des scénarios standards (dont une question supplémentaire sur le PAI / traitement de secours sur les crises prolongées ou sévères).
-- **Conservation intégrale du socle V9.1 / V8** :
-  - Énoncés dynamiques (`{name}`, `{ageLabel}`, `{weightKg}`, `{context}`)
-  - Création de l'enfant fictif avant de démarrer
-  - Normes médicales pédiatriques, Plan RCP et Plan PLS
-  - Onglet **Donner un avis**, XP / Niveaux 1 à 4, **Mode test**, **Mode guidé**, créateur de scénarios.
-
-
-## Nouveautés V10
-- Module de questions pédagogiques avec propositions pièges et explications après réponse.
-- Chronométrage du temps consommé pour terminer chaque scénario.
-- Tableau de bord par profil enfant : taux de réussite/échec, temps cumulé, historique et part du temps consacrée à chaque scénario.
-- Les statistiques sont conservées localement dans le navigateur (localStorage) et ne sont pas synchronisées entre appareils.
-
-Les questions sont un support pédagogique général : elles ne remplacent pas un avis médical, les consignes des professionnels ni un protocole individualisé.
+## Nouveautés V11
+- **Questions et réponses pièges (V10/V11)** : module interactif `V10Quiz` enrichi avec explications détaillées.
+- **Statistiques de réussite et d'échec** : tableau de bord complet (taux de réussite/échec, tentatives, temps consommé cumulé, par profil enfant et global).
+- **Chronomètre et temps consommé** : suivi du temps total, du temps écoulé entre chaque décision et du temps consommé par scénario.
+- **Courbes d'évolution (BPM, SpO₂, FR)** : graphiques SVG dédiés pour suivre chaque constante au fil du temps.
+- **Évolution combinée temps + décisions** : chronologie visuelle croisant l'horodatage (`T+...s`), le choix/piège du joueur et l'impact sur BPM / FR / SpO₂.
+- **Seuil 5 minutes (300 s)** : alerte d'urgence automatique (appel 15 / 112) si une crise convulsive persiste.
+- **Seuil 10 minutes (600 s)** : échec automatique si la crise persiste, avec enregistrement dans les statistiques.
+- **Socle V9.2 conservé** : bouton « Scénario suivant → » en fin de scénario, 12 scénarios spéciaux en 4 étapes, normes pédiatriques, RCP/PLS, XP/niveaux, mode guidé, créateur de scénarios et avis.
