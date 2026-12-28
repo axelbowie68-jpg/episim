@@ -29,6 +29,9 @@ export const QUESTIONS = {
   'adv-public-lvl13': ['Des passants filment la scène.', 'Demander de s’écarter et préserver la dignité', 'Les laisser approcher', 'L’espace et le respect protègent l’enfant.'],
   'adv-double-lvl14': ['Lèvres bleues et crise qui dure ?', '15 / 112 immédiatement et surveillance de la respiration', 'Donner à boire', 'Ne rien donner par la bouche.']
 };
+export const EXTRA = {
+  'absence-lvl1': [["Pendant l’absence, on appelle l’enfant. Qu’observes-tu en général ?", "Il ne répond pas, puis reprend comme avant", "Il répond normalement et discute", "Le contact est rompu quelques secondes."], ["Que peut-on remarquer pendant une absence ?", "Regard fixe, parfois des battements de paupières", "Une forte fièvre soudaine", "Les signes sont discrets."], ["L’enfant reprend son activité. Que lui dire ?", "Le rassurer et répéter ce qu’il a manqué", "Lui reprocher de ne pas écouter", "Il n’a pas choisi ce moment."], ["Les épisodes reviennent plusieurs fois par jour. Que faire ?", "Les noter et consulter un médecin sans tarder", "Attendre que cela passe tout seul", "La fréquence compte pour le médecin."], ["Qu’est-ce qui aide le plus le médecin ?", "Un carnet des épisodes, ou une vidéo si possible", "Un souvenir vague en fin d’année", "Des faits datés orientent le diagnostic."]]
+};
 export const TRAPS = [
   ['Un témoin veut glisser un mouchoir entre les dents.', 'Refuser', 'Accepter pour protéger la langue', 'On ne met rien dans la bouche.'],
   ['Quelqu’un propose de tenir l’enfant pour arrêter la crise.', 'Refuser et protéger sa tête', 'Aider à le tenir', 'La contrainte n’arrête pas la crise.'],

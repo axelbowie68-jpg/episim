@@ -1,4 +1,4 @@
-import { QUESTIONS, TRAPS } from '../data/questions12.js';
+import { QUESTIONS, EXTRA, TRAPS } from '../data/questions12.js';
 
 const KEY = 'episim_attempts_v12';
 const MAX = 3;
@@ -34,9 +34,11 @@ const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 export function buildVariant(scenario) {
   const n = getLock(scenario.id).count;
   const seen = n ? load()[scenario.id]?.seen || [] : [];
-  const own = n === 0 ? QUESTIONS[scenario.id] : null;
-  const used = shuffle(TRAPS.map((_, i) => i).filter((i) => !seen.includes(i))).slice(0, own ? 1 : 2);
-  const picks = shuffle([...(own ? [own] : []), ...used.map((i) => TRAPS[i])]);
+  // Scénarios enrichis : 2 questions propres par essai, sans répétition
+  const bank = [QUESTIONS[scenario.id], ...(EXTRA[scenario.id] || [])].filter(Boolean);
+  const mine = EXTRA[scenario.id] ? bank.slice((n % 3) * 2, (n % 3) * 2 + 2) : n === 0 ? bank : [];
+  const used = shuffle(TRAPS.map((_, i) => i).filter((i) => !seen.includes(i))).slice(0, EXTRA[scenario.id] || mine.length ? 1 : 2);
+  const picks = [...mine, ...used.map((i) => TRAPS[i])];
 
   const nodes = {};
   Object.entries(scenario.nodes).forEach(([id, node]) => {
@@ -48,7 +50,8 @@ export function buildVariant(scenario) {
   // Chaque question est glissée avant une étape tirée au hasard
   picks.forEach(([prompt, good, bad, why], i) => {
     const qid = `q12_${i}`;
-    const target = shuffle(steps)[0];
+    // les questions propres sont toujours posées au début ; le piège est placé au hasard
+    const target = i < mine.length ? scenario.startNodeId : shuffle(steps)[0];
     Object.keys(nodes).forEach((id) => {
       if (!nodes[id].choices) return;
       nodes[id] = { ...nodes[id], choices: nodes[id].choices.map((c) => (c.nextNodeId === target ? { ...c, nextNodeId: qid } : c)) };

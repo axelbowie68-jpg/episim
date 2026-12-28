@@ -344,7 +344,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.2</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.3</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -369,7 +369,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.2</span></h1>
+          <h1><Logo />Épi'Sim <span className="badge">1.3</span></h1>
           <p className="subtitle">Symptômes multi-choix (+5 XP) · Rangs évolutifs · 10 scénarios N5–N14 · Pièges · Stats · Courbes</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>

@@ -35,7 +35,7 @@ const QUESTIONS = [
     q: "À quel seuil de crise convulsive persistante faut-il déclencher l'alerte d'urgence (15 / 112) ?",
     a: ["5 minutes", "25 minutes", "Uniquement après le réveil complet"],
     correct: 0,
-    why: "Dans Épi'Sim 1.0.1, l'alerte d'urgence se déclenche dès 5 minutes (300 s) de crise persistante."
+    why: "Dans Épi'Sim 1.3, l'alerte d'urgence se déclenche dès 5 minutes (300 s) de crise persistante."
   }
 ];
 
@@ -61,7 +61,7 @@ export default function V10Quiz() {
     <section className="builder-card">
       <div className="builder-header">
         <div>
-          <h2>Quiz & Pièges 1.0.1</h2>
+          <h2>Quiz & Pièges 1.3</h2>
           <p className="muted">Question {index + 1} / {QUESTIONS.length} · Score : {score} / {QUESTIONS.length}</p>
         </div>
       </div>
