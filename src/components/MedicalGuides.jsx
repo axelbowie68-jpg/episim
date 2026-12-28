@@ -1,5 +1,12 @@
 import React from 'react';
-import { PEDIATRIC_NORMS, buildPlsPlan, buildRcpPlan, getNormsForAgeGroup } from '../data/medicalGuides.js';
+import {
+  PEDIATRIC_NORMS,
+  buildPlsPlan,
+  buildRcpPlan,
+  getNormsForAgeGroup,
+  BACKGROUND_TREATMENTS,
+  EMERGENCY_TREATMENTS
+} from '../data/medicalGuides.js';
 
 export default function MedicalGuides({ child }) {
   const ageGroup = child?.ageInfo?.ageGroup || 'toddler';
@@ -35,6 +42,46 @@ export default function MedicalGuides({ child }) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="plan-card treatments-card">
+        <div className="plan-header">
+          <h3>Traitements de fond (repères pédagogiques)</h3>
+          <span className="tag">Simulation — non prescriptif</span>
+        </div>
+        <p className="muted" style={{ marginTop: 8, marginBottom: 12 }}>
+          Liste illustrative des antiépileptiques de fond fréquemment rencontrés. Les doses, indications et associations
+          relèvent exclusivement d’un médecin spécialiste. En simulation, ces noms servent uniquement à contextualiser un PAI / protocole.
+        </p>
+        <ul className="treatment-list">
+          {BACKGROUND_TREATMENTS.map((t) => (
+            <li key={t.name}>
+              <strong>{t.name}</strong>
+              <span className="t-use">{t.use}</span>
+              <span className="t-notes">{t.notes}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="plan-card treatments-card emergency-treatments">
+        <div className="plan-header">
+          <h3>Traitements d’urgence / de secours</h3>
+          <span className="urgency-tag">Crise prolongée · État de mal</span>
+        </div>
+        <p className="muted" style={{ marginTop: 8, marginBottom: 12 }}>
+          Traitements de secours (domicile, école) et options hospitalières. Toujours suivre le PAI de l’enfant et les consignes
+          du 15 / 112. Ne jamais administrer un médicament hors protocole écrit.
+        </p>
+        <ul className="treatment-list">
+          {EMERGENCY_TREATMENTS.map((t) => (
+            <li key={t.name}>
+              <strong>{t.name}</strong>
+              <span className="t-use">{t.use}</span>
+              <span className="t-notes">{t.notes}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="plan-card rcp-card">

@@ -160,3 +160,106 @@ input, select, textarea { background: #0f172a; color: var(--text); border: 1px s
 .history-list li.good { border-left-color: var(--accent); }
 .history-list li.bad { border-left-color: var(--danger); }
 .feedback { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+/* ===== 1.4 — Bandeau juridique fixe ===== */
+.legal-banner {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #451a03;
+  border-bottom: 2px solid var(--warn);
+  color: #fef3c7;
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+.legal-banner strong {
+  color: #fbbf24;
+}
+
+/* ===== 1.4 — Formulaire enfant responsive ===== */
+.form-grid-core {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.form-grid-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .form-grid-core {
+    grid-template-columns: 1fr;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .intro-start-btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .builder-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .header h1 {
+    font-size: 1.45rem;
+  }
+  .legal-banner {
+    font-size: 0.78rem;
+    padding: 7px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .main-menu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .app {
+    padding: 12px 10px 48px;
+  }
+}
+
+/* ===== 1.4 — Liste des traitements ===== */
+.treatment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.treatment-list li {
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.treatment-list li strong {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.treatment-list .t-use {
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.treatment-list .t-notes {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.emergency-treatments {
+  border-color: #7f1d1d;
+}

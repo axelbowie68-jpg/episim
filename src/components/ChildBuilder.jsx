@@ -30,7 +30,7 @@ export default function ChildBuilder({
         <div>
           <h2>
             {introMode
-              ? "Bienvenue sur Épi'Sim 1.3 — Crée ton enfant fictif pour commencer"
+              ? "Bienvenue sur Épi'Sim 1.4 — Crée ton enfant fictif pour commencer"
               : 'Menu de création — Profil enfant fictif'}
           </h2>
           <p className="muted">
@@ -77,10 +77,11 @@ export default function ChildBuilder({
         </div>
       )}
 
-      <div className="form-grid">
+      {/* 4 champs principaux — s’empilent en 1 colonne sur mobile */}
+      <div className="form-grid-core">
         <label>
           Prénom fictif
-          <input type="text" value={child.name} onChange={(e) => updateField({ name: e.target.value })} />
+          <input type="text" value={child.name} onChange={(e) => updateField({ name: e.target.value })} placeholder="Ex. Lucas" />
         </label>
         <label>
           Sexe
@@ -98,9 +99,12 @@ export default function ChildBuilder({
           Poids (kg)
           <input type="number" step="0.5" min="2" max="120" value={child.weightKg} onChange={(e) => updateField({ weightKg: Number(e.target.value) || 0 })} />
         </label>
+      </div>
+
+      <div className="form-grid-extra">
         <label>
           Contexte
-          <input type="text" value={child.context} onChange={(e) => updateField({ context: e.target.value })} />
+          <input type="text" value={child.context} onChange={(e) => updateField({ context: e.target.value })} placeholder="Maison, école, urgences..." />
         </label>
         <label>
           Syndrome
@@ -115,7 +119,7 @@ export default function ChildBuilder({
         {child.syndrome === 'other' && (
           <label>
             Nom du syndrome
-            <input type="text" value={child.customSyndrome || ''} onChange={(e) => updateField({ customSyndrome: e.target.value })} />
+            <input type="text" value={child.customSyndrome || ''} onChange={(e) => updateField({ customSyndrome: e.target.value })} placeholder="Ex. Doose, Angelman..." />
           </label>
         )}
         <label className="checkbox-row">

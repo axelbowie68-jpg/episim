@@ -101,3 +101,80 @@ export function buildPlsPlan(ageGroup) {
     disclaimer: 'Si la respiration s’arrête : basculer sur le dos et suivre le plan RCP.'
   };
 }
+
+/** Repères pédagogiques — ne constituent pas une prescription. */
+export const BACKGROUND_TREATMENTS = [
+  {
+    name: 'Valproate de sodium (Dépakine et génériques)',
+    use: 'Traitement de fond large spectre (crises généralisées, certaines épilepsies syndromiques).',
+    notes: 'Surveillance hépatique et hématologique ; contre-indication chez la femme en âge de procréer hors cas exceptionnels.'
+  },
+  {
+    name: 'Lévétiracétam (Keppra et génériques)',
+    use: 'Traitement de fond (crises focales et généralisées), souvent bien toléré.',
+    notes: 'Ajustement selon fonction rénale ; effets comportementaux possibles.'
+  },
+  {
+    name: 'Carbamazépine / Oxcarbazépine',
+    use: 'Crises focales, certaines épilepsies partielles.',
+    notes: 'Interactions médicamenteuses ; surveillance ionogramme (hyponatrémie).'
+  },
+  {
+    name: 'Lamotrigine',
+    use: 'Crises focales et généralisées, syndrome de Lennox-Gastaut (selon indication).',
+    notes: 'Introduction progressive pour limiter le risque de rash cutané.'
+  },
+  {
+    name: 'Topiramate',
+    use: 'Crises focales et généralisées, parfois en association.',
+    notes: 'Surveillance cognitive, perte de poids, calculs rénaux.'
+  },
+  {
+    name: 'Clobazam',
+    use: 'Adjuvant, notamment dans les syndromes réfractaires (Dravet, Lennox-Gastaut).',
+    notes: 'Benzodiazépine : sédation, tolérance possible.'
+  },
+  {
+    name: 'Stiripentol',
+    use: 'Syndrome de Dravet (en association, notamment avec valproate et clobazam).',
+    notes: 'Indication spécialisée ; interactions importantes.'
+  },
+  {
+    name: 'Cannabidiol (Epidyolex)',
+    use: 'Syndromes de Dravet et de Lennox-Gastaut (selon AMM).',
+    notes: 'Surveillance hépatique ; interactions avec d’autres antiépileptiques.'
+  }
+];
+
+export const EMERGENCY_TREATMENTS = [
+  {
+    name: 'Diazépam rectal (Valium / génériques)',
+    use: 'Traitement de secours d’une crise prolongée à domicile / école (selon PAI).',
+    notes: 'Dose adaptée au poids ; ne pas répéter sans consigne médicale.'
+  },
+  {
+    name: 'Midazolam buccal / nasal (Buccolam, etc.)',
+    use: 'Traitement de secours de crise prolongée (souvent plus pratique que le rectal).',
+    notes: 'Suivre strictement le PAI et le poids ; formation des aidants recommandée.'
+  },
+  {
+    name: 'Lorazépam IV / midazolam IV',
+    use: 'Urgence hospitalière / SMUR pour état de mal convulsif.',
+    notes: 'Réservé aux professionnels formés ; monitorage respiratoire.'
+  },
+  {
+    name: 'Phénytoïne / Fosphénytoïne IV',
+    use: 'Deuxième ligne en état de mal convulsif (milieu hospitalier).',
+    notes: 'Surveillance cardiaque et tensionnelle.'
+  },
+  {
+    name: 'Lévétiracétam IV / Valproate IV',
+    use: 'Options de deuxième ligne selon protocoles locaux d’état de mal.',
+    notes: 'Décision médicale ; contre-indications spécifiques (ex. valproate et grossesse).'
+  },
+  {
+    name: 'Oxygène / support respiratoire',
+    use: 'Si désaturation ou détresse respiratoire pendant ou après la crise.',
+    notes: 'Ne remplace pas l’arrêt des causes (voie aérienne, position, alerte).'
+  }
+];
