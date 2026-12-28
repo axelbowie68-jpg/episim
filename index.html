@@ -1,12 +1,90 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Épi'Sim 1.5 Alpha</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1d6fe8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>Épi'Sim 1.5 Blue Bêta</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <h1>Épi'Sim</h1>
+      <span class="badge-beta">1.5 Blue Bêta</span>
+    </header>
+
+    <nav class="tabs-container" aria-label="Navigation principale">
+      <button class="tab-btn active" data-tab="tab-scenarios">Scénarios</button>
+      <button class="tab-btn" data-tab="tab-plan">Plan d'action</button>
+      <button class="tab-btn" data-tab="tab-fiches">Normes / RCP / PLS</button>
+      <button class="tab-btn" data-tab="tab-avis">Avis Bêta</button>
+    </nav>
+
+    <section id="tab-scenarios" class="panel active">
+      <h2>Scénarios de simulation</h2>
+      <div id="scenarios-list" class="cards-grid"></div>
+    </section>
+
+    <section id="tab-plan" class="panel">
+      <div id="plan-action-zone">
+        <h2>Plan d'action d'urgence</h2>
+        <p>Fiche de référence rapide pour parents, enseignants et accompagnants.</p>
+        <ul>
+          <li>Chronométrer la crise et sécuriser l'espace.</li>
+          <li>Appeler le 15 / 112 en cas de cyanose ou de crise prolongée.</li>
+          <li>Surveiller la respiration, pratiquer la PLS ou initier la RCP si nécessaire.</li>
+        </ul>
+      </div>
+      <button class="btn-blue-beta no-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+    </section>
+
+    <section id="tab-fiches" class="panel">
+      <h2>Fiches hors-ligne : Normes, RCP &amp; PLS</h2>
+      <div class="cards-grid">
+        <article class="card"><h3>Normes</h3><p>Repères généraux de sécurité et traçabilité.</p></article>
+        <article class="card"><h3>PLS</h3><p>Position latérale de sécurité après crise si respiration présente.</p></article>
+        <article class="card"><h3>RCP</h3><p>Réanimation cardio-pulmonaire en cas d'arrêt respiratoire/cardiaque.</p></article>
+      </div>
+    </section>
+
+    <section id="tab-avis" class="panel">
+      <h2>Retour Bêta-test</h2>
+      <form id="beta-feedback-form">
+        <div class="field-group">
+          <label for="profil">Profil</label>
+          <select id="profil" name="profil" required>
+            <option value="Parent">Parent</option>
+            <option value="Pro petite enfance-école">Pro petite enfance-école</option>
+            <option value="Soignant">Soignant</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="clarte">Clarté (1 à 5)</label>
+          <input id="clarte" name="clarte" type="number" min="1" max="5" required>
+        </div>
+        <div class="field-group">
+          <label for="bug">Bug repéré</label>
+          <textarea id="bug" name="bug" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="remarque">Remarque médicale</label>
+          <textarea id="remarque" name="remarque" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn-blue-beta">Envoyer le retour Bêta</button>
+      </form>
+      <p id="beta-status" class="feedback-status" role="status"></p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
 </html>
