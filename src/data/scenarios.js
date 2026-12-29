@@ -1184,6 +1184,73 @@ const NEW_19 = [
   ['sommeil-fievre', 'tc-famille-lvl3', 'Réveil fébrile au petit matin', 'Au réveil, {name} ({ageLabel}), fiévreux, se met à convulser dans son lit. Que fais-tu ?'],
   ['sport-endurance', 'focale-lvl2', 'Malaise après l’entraînement', 'Au gymnase, {name} ({ageLabel}) a des gestes automatiques et reste confus. Que fais-tu ?'],
   ['protocole-omega-99', 'tc-famille-lvl3', 'Protocole Oméga : crise prolongée', 'En zone isolée, la crise de {name} ({ageLabel}) commence et risque de durer. Que fais-tu ?']
+,
+  // --- Nouveaux scénarios Épi'Sim 1.10 ---
+  {
+    id: 'v110-cinema-obscurite',
+    title: 'Crise dans une salle de cinéma (1.10)',
+    level: 15,
+    difficulty: 'Intermédiaire',
+    context: 'Salle obscure, bruit fort, accès étroit entre les rangées.',
+    symptomCheck: {
+      multiSelect: true,
+      options: [
+        'Raidissement brutal et chute',
+        'Perte de contrôle de la vessie ou des intestins',
+        'Regard fixe prolongé avec absence',
+        'Respiration régulière et calme'
+      ],
+      correctIndices: [0, 1],
+      explanation: 'Dans une crise tonico-clonique, un raidissement brutal et une perte de contrôle sphinctérienne peuvent survenir.'
+    },
+    startNode: 'start',
+    nodes: {
+      start: {
+        prompt: 'La crise débute dans le noir entre deux rangées. Quelle est votre première action ?',
+        choices: [
+          { label: 'Allumer une lumière douce (téléphone) et chronométrer', next: 'end', xp: 20, recommended: true },
+          { label: 'Sortir la personne de force pendant les convulsions', next: 'end', xp: 0, trap: true }
+        ]
+      },
+      end: {
+        prompt: 'Fin du scénario : protéger la tête, dégager les voisins et alerter si > 5 min.',
+        choices: []
+      }
+    }
+  },
+  {
+    id: 'v110-centre-commercial',
+    title: 'Crise au centre commercial (1.10)',
+    level: 16,
+    difficulty: 'Intermédiaire',
+    context: 'Foule dense près des escalators.',
+    symptomCheck: {
+      multiSelect: true,
+      options: [
+        'Secousses rythmiques des membres',
+        'Perte de contrôle de la vessie ou des intestins',
+        'Confusion après la crise',
+        'Éruption cutanée'
+      ],
+      correctIndices: [0, 1, 2],
+      explanation: 'Les secousses rythmiques, la perte de contrôle de la vessie ou des intestins et la confusion post-critique sont des signes compatibles.'
+    },
+    startNode: 'start',
+    nodes: {
+      start: {
+        prompt: 'Des passants s’attroupent autour de l’enfant. Que faites-vous ?',
+        choices: [
+          { label: 'Écarter la foule, protéger la tête et chronométrer', next: 'end', xp: 20, recommended: true },
+          { label: 'Donner à boire immédiatement pour le calmer', next: 'end', xp: 0, trap: true }
+        ]
+      },
+      end: {
+        prompt: 'Fin du scénario : rester jusqu’au réveil complet et placer en PLS.',
+        choices: []
+      }
+    }
+  },
+
 ];
 NEW_19.forEach(([id, baseId, title, prompt]) => {
   const base = SCENARIOS.find((s) => s.id === baseId);

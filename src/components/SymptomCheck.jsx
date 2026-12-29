@@ -1,22 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { UI_TEXT } from '../i18n.js';
 
 export default function SymptomCheck({ scenario, childProfile, onComplete }) {
   const check = scenario.symptomCheck;
   const [selectedList, setSelectedList] = useState([]);
   const [validated, setValidated] = useState(false);
+  const [lang, setLang] = useState(() => localStorage.getItem('episim_lang') || 'fr');
+
+  useEffect(() => {
+    const onLang = (e) => setLang(e.detail || 'fr');
+    window.addEventListener('episim-lang-change', onLang);
+    return () => window.removeEventListener('episim-lang-change', onLang);
+  }, []);
 
   if (!check) {
     return null;
   }
 
+  const t = UI_TEXT[lang] || UI_TEXT.fr;
   const isGirl = childProfile?.sex === 'F';
-  const pronoun = isGirl ? 'a-t-elle' : 'a-t-il';
-  const name = childProfile?.name || 'Enfant';
+  const name = childProfile?.name || (lang === 'en' ? 'Child' : 'Enfant');
+
+  const extraSymptom = t.extraSymptomLabel;
+  const hasExtra = check.options.some((o) =>
+    /vessie|intestin|bladder|bowel/i.test(o)
+  );
+  const options = hasExtra ? check.options : [...check.options, extraSymptom];
 
   const correctIndices = Array.isArray(check.correctIndices)
     ? check.correctIndices
     : [check.correctIndex ?? 0];
-  const isMulti = Boolean(check.multiSelect || correctIndices.length > 1);
+  const isMulti = Boolean(check.multiSelect || correctIndices.length > 1 || !hasExtra);
 
   const toggleOption = (idx) => {
     if (validated) return;
@@ -47,21 +61,19 @@ export default function SymptomCheck({ scenario, childProfile, onComplete }) {
     <section className="node-card symptom-check-card">
       <div className="card-meta">
         <span className="tag special-tag">
-          Question symptômes · {isMulti ? 'Choix multiples' : 'Choix unique'}
+          {t.symptomTag} · {isMulti ? t.symptomMulti : t.symptomSingle}
         </span>
-        <span className="xp-tag">Bonus : +5 XP (sinon +0 XP)</span>
+        <span className="xp-tag">{t.symptomBonus}</span>
       </div>
       <p className="prompt">
-        Quels symptômes {pronoun} ? ({name})
+        {isGirl ? t.symptomPromptGirl : t.symptomPromptBoy} ({name})
       </p>
       <p className="muted" style={{ marginBottom: 14 }}>
-        {isMulti
-          ? 'Plusieurs réponses peuvent être correctes : cochez tous les symptômes présents puis validez. '
-          : ''}
-        Cette question ne compte pas dans les statistiques de réussite/échec du scénario.
+        {isMulti ? t.symptomMultiHint : ''}
+        {t.symptomNoStats}
       </p>
       <div className="choices">
-        {check.options.map((opt, idx) => {
+        {options.map((opt, idx) => {
           const isPicked = selectedList.includes(idx);
           const isRightOpt = correctIndices.includes(idx);
           let cls = 'choice-btn';
@@ -93,7 +105,7 @@ export default function SymptomCheck({ scenario, childProfile, onComplete }) {
             disabled={selectedList.length === 0}
             onClick={handleValidate}
           >
-            Valider mes réponses ({selectedList.length})
+            {t.symptomValidate} ({selectedList.length})
           </button>
         </div>
       )}
@@ -101,7 +113,7 @@ export default function SymptomCheck({ scenario, childProfile, onComplete }) {
       {validated && (
         <div className="guide-banner" style={{ marginTop: 14 }}>
           <div>
-            <strong>{isCorrect ? 'Exact ! Bonus +5 XP' : 'Incorrect (+0 XP)'}</strong>{' '}
+            <strong>{isCorrect ? t.symptomExact : t.symptomWrong}</strong>{' '}
             {check.explanation}
           </div>
           <button
@@ -111,11 +123,11 @@ export default function SymptomCheck({ scenario, childProfile, onComplete }) {
               onComplete(
                 bonusXp,
                 isCorrect,
-                selectedList.map((i) => check.options[i])
+                selectedList.map((i) => options[i])
               )
             }
           >
-            Démarrer le scénario →
+            {t.symptomStart}
           </button>
         </div>
       )}

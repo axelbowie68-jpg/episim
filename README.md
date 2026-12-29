@@ -1,8 +1,14 @@
-# Épi'Sim 1.9
+# Épi'Sim 1.10
 
-Version **1.4** du simulateur pédagogique interactif sur l'épilepsie de l'enfant (Espace **Familles** et Espace **Professionnels**).
+Basé sur votre archive **EpiSim-1.9-corrige.zip** avec les nouveautés de la version **1.10** :
 
-## Nouveautés 1.4
-- **Sélection multiple sur la question symptômes** : lorsqu'un scénario présente plusieurs symptômes associés, le joueur peut sélectionner plusieurs réponses (cases à cocher) avant de valider. Le bonus reste indépendant (+5 XP si exact, +0 XP sinon, hors statistiques de réussite/échec).
-- **Système de rangs évolutifs** : le rang change automatiquement au fil des niveaux (de *Observateur débutant* jusqu'à *Commandant Urgences*).
-- **10 nouveaux scénarios (Niveaux 5 à 14)** : 10 scénarios avancés qui se débloquent progressivement au-delà du niveau 4 (accessible aussi via le mode test).
+- **Bouton de langue FR / EN** (`🌐 English (EN)` / `Français (FR)`) dans le bandeau supérieur (`src/i18n.js` + `src/components/QuickToolbar.jsx`).
+- **Ajouter à la page d'accueil / écran d'accueil** (`🏠 Ajouter à l'accueil`) avec `public/manifest.webmanifest`, `public/icon.svg` et support `beforeinstallprompt`.
+- **Symptôme complémentaire** ajouté dans `SymptomCheck.jsx` : *« Perte de contrôle de la vessie ou des intestins »* (*« Loss of bladder or bowel control »* en anglais).
+- **Nouveaux scénarios 1.10** ajoutés dans `src/data/scenarios.js` (*Crise dans une salle de cinéma* et *Crise au centre commercial*).
+
+## Démarrage
+```bash
+npm install
+npm run dev
+```

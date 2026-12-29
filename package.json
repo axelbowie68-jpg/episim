@@ -1,7 +1,7 @@
 {
-  "name": "episim-1.9.0",
+  "name": "episim-1.10.0",
   "private": true,
-  "version": "1.9.0",
+  "version": "1.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
