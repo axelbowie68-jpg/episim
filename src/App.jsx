@@ -164,6 +164,7 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
   const recordedRunRef = useRef(false);
+  const [speed, setSpeed] = useState(1);
   const [, setClock] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setClock((c) => c + 1), 1000);
@@ -244,10 +245,10 @@ export default function App() {
         });
         return nextSec;
       });
-    }, 1000);
+    }, 1000 / speed);
 
     return () => clearInterval(id);
-  }, [isRunning, simState]);
+  }, [isRunning, simState, speed]);
 
   const startScenario = (scenario, guidedMode = false) => {
     scenario = allScenarios.find((s) => s.id === scenario.id) || scenario;
@@ -258,6 +259,7 @@ export default function App() {
       return;
     }
     recordedRunRef.current = false;
+    setSpeed(1);
     const scWithSymptoms = { ...scenario, symptomCheck: getSymptomCheckForScenario(scenario) };
     setSimState(null);
     setIsRunning(false);
@@ -529,7 +531,12 @@ export default function App() {
           <h2>{simState.scenario.title}</h2>
           <p className="muted">{simState.childProfile.name} · {simState.childProfile.ageInfo?.label} · {simState.childProfile.weightKg} kg</p>
 
-          <Monitor vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
+          <div role="group" aria-label="Vitesse du chronomètre" style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            {[1, 2, 5].map((v) => (
+              <button key={v} type="button" className={speed === v ? 'primary-btn' : 'ghost-btn'} aria-pressed={speed === v} onClick={() => setSpeed(v)}>x{v}</button>
+            ))}
+          </div>
+          <Monitor temperature={simState.scenario.temperature ?? (/fébr|fièvre|febrile/i.test(`${simState.scenario.id} ${simState.scenario.title}`) ? 39.2 : 37.0)} vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
 
           {(() => {
             const isEmergencyStop = simState.stoppedByEmergency;

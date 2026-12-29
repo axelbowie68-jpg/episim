@@ -1,4 +1,4 @@
-# Épi'Sim 1.10
+# Épi'Sim 1.11
 
 Basé sur votre archive **EpiSim-1.9-corrige.zip** avec les nouveautés de la version **1.10** :
 

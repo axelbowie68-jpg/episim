@@ -1,18 +1,18 @@
 export const LEVEL_THRESHOLDS = [
   { level: 1, minXp: 0, rank: 'Observateur débutant', label: 'Niveau 1 — Découverte (Absence)' },
   { level: 2, minXp: 150, rank: 'Apprenti vigilant', label: 'Niveau 2 — Vigilance (Crise focale / fébrile)' },
-  { level: 3, minXp: 350, rank: 'Secouriste junior', label: 'Niveau 3 — Action (Tonico-clonique)' },
-  { level: 4, minXp: 600, rank: 'Intervenant confirmé', label: 'Niveau 4 — Urgence (Tonico-clonique sévère)' },
-  { level: 5, minXp: 900, rank: 'Protecteur averti', label: 'Niveau 5 — Milieu scolaire' },
-  { level: 6, minXp: 1250, rank: 'Veilleur nocturne', label: 'Niveau 6 — Crise nocturne' },
-  { level: 7, minXp: 1650, rank: 'Sauveteur aquatique', label: 'Niveau 7 — Milieu aquatique' },
-  { level: 8, minXp: 2100, rank: 'Référent fébrile', label: 'Niveau 8 — Convulsion fébrile complexe' },
-  { level: 9, minXp: 2600, rank: 'Régulateur terrain', label: 'Niveau 9 — Crises en salves' },
-  { level: 10, minXp: 3150, rank: 'Expert traumatologie', label: 'Niveau 10 — Chute & traumatisme' },
-  { level: 11, minXp: 3750, rank: 'Coordinateur mobilité', label: 'Niveau 11 — Transport public' },
-  { level: 12, minXp: 4400, rank: 'Spécialiste réanimation', label: 'Niveau 12 — Détresse post-critique' },
-  { level: 13, minXp: 5100, rank: 'Chef d’intervention', label: 'Niveau 13 — Crise en milieu public' },
-  { level: 14, minXp: 5900, rank: 'Commandant Urgences', label: 'Niveau 14 — Double urgence critique' }
+  { level: 3, minXp: 300, rank: 'Secouriste junior', label: 'Niveau 3 — Action (Tonico-clonique)' },
+  { level: 4, minXp: 500, rank: 'Intervenant confirmé', label: 'Niveau 4 — Urgence (Tonico-clonique sévère)' },
+  { level: 5, minXp: 750, rank: 'Protecteur averti', label: 'Niveau 5 — Milieu scolaire' },
+  { level: 6, minXp: 1000, rank: 'Veilleur nocturne', label: 'Niveau 6 — Crise nocturne' },
+  { level: 7, minXp: 1300, rank: 'Sauveteur aquatique', label: 'Niveau 7 — Milieu aquatique' },
+  { level: 8, minXp: 1600, rank: 'Référent fébrile', label: 'Niveau 8 — Convulsion fébrile complexe' },
+  { level: 9, minXp: 1950, rank: 'Régulateur terrain', label: 'Niveau 9 — Crises en salves' },
+  { level: 10, minXp: 2300, rank: 'Expert traumatologie', label: 'Niveau 10 — Chute & traumatisme' },
+  { level: 11, minXp: 2700, rank: 'Coordinateur mobilité', label: 'Niveau 11 — Transport public' },
+  { level: 12, minXp: 3100, rank: 'Spécialiste réanimation', label: 'Niveau 12 — Détresse post-critique' },
+  { level: 13, minXp: 3550, rank: 'Chef d’intervention', label: 'Niveau 13 — Crise en milieu public' },
+  { level: 14, minXp: 4000, rank: 'Commandant Urgences', label: 'Niveau 14 — Double urgence critique' }
 ];
 
 export function computeLevelInfo(xp) {
@@ -1185,10 +1185,10 @@ const NEW_19 = [
   ['sport-endurance', 'focale-lvl2', 'Malaise après l’entraînement', 'Au gymnase, {name} ({ageLabel}) a des gestes automatiques et reste confus. Que fais-tu ?'],
   ['protocole-omega-99', 'tc-famille-lvl3', 'Protocole Oméga : crise prolongée', 'En zone isolée, la crise de {name} ({ageLabel}) commence et risque de durer. Que fais-tu ?']
 ,
-  // --- Nouveaux scénarios Épi'Sim 1.10 ---
+  // --- Nouveaux scénarios Épi'Sim 1.11 ---
   {
     id: 'v110-cinema-obscurite',
-    title: 'Crise dans une salle de cinéma (1.10)',
+    title: 'Crise dans une salle de cinéma',
     level: 15,
     difficulty: 'Intermédiaire',
     context: 'Salle obscure, bruit fort, accès étroit entre les rangées.',
@@ -1220,7 +1220,7 @@ const NEW_19 = [
   },
   {
     id: 'v110-centre-commercial',
-    title: 'Crise au centre commercial (1.10)',
+    title: 'Crise au centre commercial',
     level: 16,
     difficulty: 'Intermédiaire',
     context: 'Foule dense près des escalators.',
@@ -1290,4 +1290,33 @@ NEW_19.filter(Array.isArray).forEach(([id, baseId, title, prompt]) => {
     ...base, id, title, levelRequired: 1, minXp: 0, difficulty: 'Nouveau 1.9',
     nodes: { ...base.nodes, [base.startNodeId]: { ...base.nodes[base.startNodeId], prompt } }
   });
+});
+
+// 1.11 : convulsion fébrile simple
+SCENARIOS.push({
+  id: 'febrile-111', category: 'standard', space: 'family', severity: 'moderate', xp: 140,
+  difficulty: 'Niveau 2', title: 'Convulsion fébrile (fièvre)', temperature: 39.4,
+  startNodeId: 'crise',
+  initialVitals: { fc: 140, fr: 30, spo2: 96, consciousness: 'Convulsions' },
+  symptomCheck: { multiSelect: true, options: ['Fièvre élevée', 'Secousses des membres', 'Perte de contact', 'Démangeaisons isolées'], correctIndices: [0, 1, 2], explanation: 'Fièvre, secousses et perte de contact évoquent une convulsion fébrile.' },
+  nodes: {
+    crise: { prompt: '{name} ({ageLabel}), à 39,4 °C, se met à convulser. Que fais-tu ?', choices: [
+      { label: 'Protéger, mettre sur le côté si possible et chronométrer', nextNodeId: 'apres', points: 40, quality: 'good', feedback: 'On sécurise et on note l’heure.' },
+      { label: 'Plonger l’enfant dans un bain froid', nextNodeId: 'end_warn', points: 0, quality: 'bad', feedback: 'Dangereux : jamais de bain froid pendant une crise.' }
+    ] },
+    apres: { prompt: 'La crise s’arrête après 2 minutes. C’est la première. Que fais-tu ?', choices: [
+      { label: 'Surveiller la respiration et appeler le 15 pour un avis immédiat', nextNodeId: 'end_ok', points: 40, quality: 'good', feedback: 'Une première crise fébrile doit être évaluée sans attendre.' },
+      { label: 'Le couvrir chaudement et attendre le lendemain', nextNodeId: 'end_warn', points: 0, quality: 'bad', feedback: 'Il faut découvrir légèrement et demander un avis.' }
+    ] },
+    end_ok: { terminal: true, summary: 'Réussi : sécurité, chronomètre et avis médical.' },
+    end_warn: { terminal: true, summary: 'À revoir : pas de bain froid, et un avis médical rapide.' }
+  }
+});
+
+// 1.11 : niveau de déblocage de chaque nouveau scénario, XP déduite des paliers
+const UNLOCK = { 'febrile-111': 2, 'ecole-cour': 3, 'transport-nocturne': 5, 'sommeil-fievre': 6, 'sport-endurance': 7, 'protocole-omega-99': 9, 'v110-cinema-obscurite': 10, 'v110-centre-commercial': 12 };
+SCENARIOS.forEach((s) => {
+  s.levelRequired = UNLOCK[s.id] || s.levelRequired || 1;
+  s.minXp = LEVEL_THRESHOLDS[s.levelRequired - 1].minXp;
+  if (UNLOCK[s.id]) s.difficulty = `Niveau ${s.levelRequired}`;
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ALERT_5MIN_SEC, FAIL_10MIN_SEC } from '../engine/v4Engine.js';
 
-export default function Monitor({ vitals, elapsedSec, isRunning }) {
+export default function Monitor({ vitals, elapsedSec, isRunning, temperature }) {
   const formatTime = (s) => {
     const mins = String(Math.floor(s / 60)).padStart(2, '0');
     const secs = String(s % 60).padStart(2, '0');
@@ -30,6 +30,10 @@ export default function Monitor({ vitals, elapsedSec, isRunning }) {
         <div className="vital-box vital-spo2">
           <span className="label">SpO₂</span>
           <span className="value">{vitals.spo2} <small>%</small></span>
+        </div>
+        <div className="vital-box">
+          <span className="label">Température</span>
+          <span className="value">{temperature.toFixed(1).replace('.', ',')} <small>°C</small></span>
         </div>
         <div className="vital-box vital-cons">
           <span className="label">Conscience</span>
