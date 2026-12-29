@@ -1252,7 +1252,39 @@ const NEW_19 = [
   },
 
 ];
-NEW_19.forEach(([id, baseId, title, prompt]) => {
+// Les scénarios 1.10 (objets) sont convertis au format du moteur
+NEW_19.filter((s) => !Array.isArray(s)).forEach((sc) => {
+  const nodes = {};
+  Object.entries(sc.nodes).forEach(([key, node]) => {
+    nodes[key] = node.choices?.length
+      ? {
+          prompt: node.prompt,
+          choices: node.choices.map((c) => ({
+            label: c.label,
+            nextNodeId: c.next,
+            points: c.xp,
+            quality: c.trap ? 'bad' : 'good',
+            feedback: c.trap ? 'Piège : ce geste peut mettre l’enfant en danger.' : 'Bon réflexe.'
+          }))
+        }
+      : { terminal: true, summary: node.prompt };
+  });
+  SCENARIOS.push({
+    ...sc,
+    category: 'standard',
+    space: 'family',
+    levelRequired: 1,
+    minXp: 0,
+    severity: 'moderate',
+    xp: 120,
+    description: sc.context,
+    startNodeId: sc.startNode,
+    initialVitals: { fc: 118, fr: 24, spo2: 96, consciousness: 'Crise en cours' },
+    nodes
+  });
+});
+
+NEW_19.filter(Array.isArray).forEach(([id, baseId, title, prompt]) => {
   const base = SCENARIOS.find((s) => s.id === baseId);
   SCENARIOS.push({
     ...base, id, title, levelRequired: 1, minXp: 0, difficulty: 'Nouveau 1.9',
