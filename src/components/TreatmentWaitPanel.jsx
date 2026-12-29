@@ -1,6 +1,6 @@
 // src/components/TreatmentWaitPanel.jsx - Composant prêt à intégrer dans Epi'Sim 1.12
 import React, { useState } from "react";
-import { t } from "../i18n";
+import { t } from "../i18n112";
 import { formatSimTime24, createTreatmentWaitEvent } from "../engine/simClock";
 
 export default function TreatmentWaitPanel({

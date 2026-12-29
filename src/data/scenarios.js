@@ -1,3 +1,4 @@
+import { scenarios112 } from './scenarios112.js';
 export const LEVEL_THRESHOLDS = [
   { level: 1, minXp: 0, rank: 'Observateur débutant', label: 'Niveau 1 — Découverte (Absence)' },
   { level: 2, minXp: 150, rank: 'Apprenti vigilant', label: 'Niveau 2 — Vigilance (Crise focale / fébrile)' },
@@ -1185,7 +1186,7 @@ const NEW_19 = [
   ['sport-endurance', 'focale-lvl2', 'Malaise après l’entraînement', 'Au gymnase, {name} ({ageLabel}) a des gestes automatiques et reste confus. Que fais-tu ?'],
   ['protocole-omega-99', 'tc-famille-lvl3', 'Protocole Oméga : crise prolongée', 'En zone isolée, la crise de {name} ({ageLabel}) commence et risque de durer. Que fais-tu ?']
 ,
-  // --- Nouveaux scénarios Épi'Sim 1.11 ---
+  // --- Nouveaux scénarios Épi'Sim 1.12 ---
   {
     id: 'v110-cinema-obscurite',
     title: 'Crise dans une salle de cinéma',
@@ -1320,3 +1321,40 @@ SCENARIOS.forEach((s) => {
   s.minXp = LEVEL_THRESHOLDS[s.levelRequired - 1].minXp;
   if (UNLOCK[s.id]) s.difficulty = `Niveau ${s.levelRequired}`;
 });
+
+// 1.12 : les étapes du patch deviennent des questions jouables (textes { fr, en })
+const PIEGES = [
+  { fr: 'Maintenir fermement les membres', en: 'Hold the limbs firmly' },
+  { fr: 'Attendre sans surveiller ni noter l’heure', en: 'Wait without monitoring or noting the time' },
+  { fr: 'Donner à boire tout de suite', en: 'Give a drink right away' }
+];
+const NIVEAUX = [4, 8, 11];
+scenarios112.forEach((sc, n) => {
+  const nodes = {
+    end_ok: { terminal: true, summary: { fr: 'Scénario réussi.', en: 'Scenario completed.' } },
+    end_warn: { terminal: true, summary: { fr: 'À revoir : sécurité, chronomètre et alerte.', en: 'Review: safety, timing and alert.' } }
+  };
+  sc.steps.forEach((step, i) => {
+    const next = i === sc.steps.length - 1 ? 'end_ok' : `s${i + 1}`;
+    nodes[`s${i}`] = {
+      prompt: i === 0 ? { fr: `${sc.context.fr} Que fais-tu ?`, en: `${sc.context.en} What do you do?` } : { fr: 'Et ensuite ?', en: 'What next?' },
+      choices: [
+        { label: step, nextNodeId: next, points: 40, quality: 'good', feedback: { fr: 'Bon réflexe. Suivre le protocole prescrit et appeler le 15 / 112 dès 5 minutes.', en: 'Good. Follow the prescribed plan and call 15 / 112 at 5 minutes.' } },
+        { label: PIEGES[i % 3], nextNodeId: next, points: -10, quality: 'bad', feedback: { fr: 'Piège : ce geste met en danger.', en: 'Trap: this is unsafe.' } }
+      ]
+    };
+  });
+  SCENARIOS.push({
+    id: sc.id, title: sc.title, description: sc.context, requiresTreatment: true, defaultStartMinutes: sc.defaultStartMinutes,
+    category: 'standard', space: 'family', severity: 'severe', xp: 160,
+    levelRequired: NIVEAUX[n], minXp: LEVEL_THRESHOLDS[NIVEAUX[n] - 1].minXp, difficulty: `Niveau ${NIVEAUX[n]}`,
+    startNodeId: 's0', initialVitals: { fc: 135, fr: 28, spo2: 93, consciousness: 'Altérée' }, nodes
+  });
+});
+
+export function localize(value, lang) {
+  if (Array.isArray(value)) return value.map((v) => localize(v, lang));
+  if (!value || typeof value !== 'object') return value;
+  if (typeof value.fr === 'string') return value[lang] ?? value.fr;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localize(v, lang)]));
+}

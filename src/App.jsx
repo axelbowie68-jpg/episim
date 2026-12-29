@@ -24,6 +24,9 @@ import Logo from './components/Logo.jsx';
 import { buildVariant, getLock, registerAttempt, formatTime } from './engine/v12Engine.js';
 import Treatments from './components/Treatments.jsx';
 import { CrisisLogTab, GamesTab } from './components/Extras19.jsx';
+import TreatmentWaitPanel from './components/TreatmentWaitPanel.jsx';
+import { formatSimTime24 } from './engine/simClock.js';
+import { localize } from './data/scenarios.js';
 import SymptomCheck from './components/SymptomCheck.jsx';
 
 function defaultBirthDateForYears(n) {
@@ -67,7 +70,7 @@ const EMPTY_STATS = {
   runs: []
 };
 
-export default function App() {
+export default function App({ lang = 'fr' }) {
   const [hasCreatedChild, setHasCreatedChild] = useState(
     () => localStorage.getItem('episim_onboarded_v11') === 'true' || localStorage.getItem('episim_onboarded_v9') === 'true'
   );
@@ -155,7 +158,7 @@ export default function App() {
   };
 
   const actionPlan = useMemo(() => buildActionPlan(child, space), [child, space]);
-  const allScenarios = useMemo(() => [...SCENARIOS, ...customScenarios], [customScenarios]);
+  const allScenarios = useMemo(() => localize([...SCENARIOS, ...customScenarios], lang), [customScenarios, lang]);
 
   const [simState, setSimState] = useState(null);
   const [pendingSymptom, setPendingSymptom] = useState(null);
@@ -165,6 +168,7 @@ export default function App() {
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
   const recordedRunRef = useRef(false);
   const [speed, setSpeed] = useState(1);
+  const [simMinutes, setSimMinutes] = useState(870);
   const [, setClock] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setClock((c) => c + 1), 1000);
@@ -260,6 +264,7 @@ export default function App() {
     }
     recordedRunRef.current = false;
     setSpeed(1);
+    setSimMinutes(scenario.defaultStartMinutes ?? 870);
     const scWithSymptoms = { ...scenario, symptomCheck: getSymptomCheckForScenario(scenario) };
     setSimState(null);
     setIsRunning(false);
@@ -348,7 +353,7 @@ export default function App() {
       <div className="app">
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.9</span></h1>
+            <h1><Logo />Épi'Sim <span className="badge">1.12</span></h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -373,7 +378,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.9</span></h1>
+          <h1><Logo />Épi'Sim <span className="badge">1.12</span></h1>
           <p className="subtitle">Symptômes multi-choix (+5 XP) · Rangs évolutifs · 10 scénarios N5–N14 · Pièges · Stats · Courbes</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
@@ -536,6 +541,10 @@ export default function App() {
               <button key={v} type="button" className={speed === v ? 'primary-btn' : 'ghost-btn'} aria-pressed={speed === v} onClick={() => setSpeed(v)}>x{v}</button>
             ))}
           </div>
+          {!simState.scenario.requiresTreatment && <p><strong>Heure simulée : {formatSimTime24(simMinutes + Math.floor(elapsedSec / 60))}</strong></p>}
+          {simState.scenario.requiresTreatment && (
+            <TreatmentWaitPanel key={simState.scenario.id} lang={lang} simMinutes={simMinutes + Math.floor(elapsedSec / 60)} onAdvanceSimMinutes={(m) => setSimMinutes(m - Math.floor(elapsedSec / 60))} />
+          )}
           <Monitor temperature={simState.scenario.temperature ?? (/fébr|fièvre|febrile/i.test(`${simState.scenario.id} ${simState.scenario.title}`) ? 39.2 : 37.0)} vitals={simState.vitals} elapsedSec={elapsedSec} isRunning={isRunning} />
 
           {(() => {

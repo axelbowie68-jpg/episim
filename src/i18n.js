@@ -1,55 +1,42 @@
-// src/i18n.js - Epi'Sim 1.12 (FR / EN)
-
-export const translations = {
+export const UI_TEXT = {
   fr: {
-    appTitle: "Épi'Sim 1.12",
-    langToggle: "EN",
-    simClockLabel: "Heure simulée (24h)",
-    treatmentTitle: "Administration du traitement",
-    administerBtn: "Administrer le traitement",
-    waitingBanner: "Attente en cours : +{min} min (prochaine évaluation à {time})",
-    skipWaitBtn: "Passer l'attente",
-    waitDone: "Délai écoulé — Évaluation post-traitement disponible à {time}",
-    logTreatment: "Traitement administré à {time} — suivi programmé dans {min} min ({next})",
-    statusLabel: "Statut",
-    startScenario: "Lancer le scénario",
-    nextStep: "Étape suivante",
-    reset: "Réinitialiser",
-    vitalsTitle: "Constantes vitales",
-    bpm: "BPM",
-    spo2: "SpO2"
+    safety: "Outil de simulation / formation. En cas de crise réelle, appelez le",
+    langBtn: "English (EN)",
+    homeBtn: "Ajouter à l'accueil",
+    homeTitle: "Ajouter Épi'Sim 1.12 à la page d'accueil / l'écran d'accueil",
+    homeFallback: "Pour mettre le site sur votre écran d'accueil : utilisez le menu de votre navigateur (⋮ ou Partager) puis « Ajouter à l'écran d'accueil » ou « Définir comme page d'accueil ».",
+    symptomTag: "Question symptômes",
+    symptomMulti: "Choix multiples",
+    symptomSingle: "Choix unique",
+    symptomBonus: "Bonus : +5 XP (sinon +0 XP)",
+    symptomPromptGirl: "Quels symptômes a-t-elle ?",
+    symptomPromptBoy: "Quels symptômes a-t-il ?",
+    symptomMultiHint: "Plusieurs réponses peuvent être correctes : cochez tous les symptômes présents puis validez. ",
+    symptomNoStats: "Cette question ne compte pas dans les statistiques de réussite/échec du scénario.",
+    symptomValidate: "Valider mes réponses",
+    symptomExact: "Exact ! Bonus +5 XP",
+    symptomWrong: "Incorrect (+0 XP)",
+    symptomStart: "Démarrer le scénario →",
+    extraSymptomLabel: "Perte de contrôle de la vessie ou des intestins"
   },
   en: {
-    appTitle: "Epi'Sim 1.12",
-    langToggle: "FR",
-    simClockLabel: "Simulated time (24h)",
-    treatmentTitle: "Treatment Administration",
-    administerBtn: "Administer treatment",
-    waitingBanner: "Waiting: +{min} min (next check at {time})",
-    skipWaitBtn: "Skip wait",
-    waitDone: "Wait complete — Post-treatment assessment available at {time}",
-    logTreatment: "Treatment administered at {time} — follow-up scheduled in {min} min ({next})",
-    statusLabel: "Status",
-    startScenario: "Start scenario",
-    nextStep: "Next step",
-    reset: "Reset",
-    vitalsTitle: "Vital Signs",
-    bpm: "BPM",
-    spo2: "SpO2"
+    safety: "Simulation / training tool. In case of a real seizure, call",
+    langBtn: "Français (FR)",
+    homeBtn: "Add to Home",
+    homeTitle: "Add Épi'Sim 1.12 to your browser home page / home screen",
+    homeFallback: "To add this site to your home screen: open your browser menu (⋮ or Share) and choose 'Add to Home screen' or 'Set as home page'.",
+    symptomTag: "Symptoms question",
+    symptomMulti: "Multiple choice",
+    symptomSingle: "Single choice",
+    symptomBonus: "Bonus: +5 XP (otherwise +0 XP)",
+    symptomPromptGirl: "Which symptoms does she have?",
+    symptomPromptBoy: "Which symptoms does he have?",
+    symptomMultiHint: "Multiple answers may be correct: check all present symptoms then validate. ",
+    symptomNoStats: "This question does not count toward scenario pass/fail statistics.",
+    symptomValidate: "Validate my answers",
+    symptomExact: "Correct! Bonus +5 XP",
+    symptomWrong: "Incorrect (+0 XP)",
+    symptomStart: "Start scenario →",
+    extraSymptomLabel: "Loss of bladder or bowel control"
   }
 };
-
-export function t(key, lang = "fr", vars = {}) {
-  const dict = translations[lang] || translations.fr;
-  let text = dict[key] ?? translations.fr[key] ?? key;
-  for (const [k, v] of Object.entries(vars)) {
-    text = text.replaceAll(`{${k}}`, String(v));
-  }
-  return text;
-}
-
-export function tField(field, lang = "fr") {
-  if (typeof field === "string") return field;
-  if (!field || typeof field !== "object") return "";
-  return field[lang] ?? field.fr ?? field.en ?? "";
-}

@@ -35,7 +35,7 @@ const QUESTIONS = [
     q: "À quel seuil de crise convulsive persistante faut-il déclencher l'alerte d'urgence (15 / 112) ?",
     a: ["5 minutes", "25 minutes", "Uniquement après le réveil complet"],
     correct: 0,
-    why: "Dans Épi'Sim 1.9, l'alerte d'urgence se déclenche dès 5 minutes (300 s) de crise persistante."
+    why: "Dans Épi'Sim 1.12, l'alerte d'urgence se déclenche dès 5 minutes (300 s) de crise persistante."
   }
 ];
 
