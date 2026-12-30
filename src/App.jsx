@@ -29,6 +29,7 @@ import { formatSimTime24 } from './engine/simClock.js';
 import { localize } from './data/scenarios.js';
 import BugReport from './components/BugReport.jsx';
 import { translateUI } from './uiEnglish.js';
+import LevelRing from './components/LevelRing.jsx';
 import SymptomCheck from './components/SymptomCheck.jsx';
 
 function defaultBirthDateForYears(n) {
@@ -262,7 +263,7 @@ export default function App({ lang = 'fr' }) {
     if (getLock(scenario.id).remainingMs > 0) {
       setSimState(null);
       setIsRunning(false);
-      setActiveTab(scenario.category === 'special' ? 'special' : 'simulations');
+      setActiveTab('simulations');
       return;
     }
     recordedRunRef.current = false;
@@ -317,7 +318,7 @@ export default function App({ lang = 'fr' }) {
     if (isLocked) {
       setSimState(null);
       setIsRunning(false);
-      setActiveTab(nextScenario.category === 'special' ? 'special' : 'simulations');
+      setActiveTab('simulations');
       return;
     }
     startScenario(nextScenario, simState.guidedMode);
@@ -398,28 +399,10 @@ export default function App({ lang = 'fr' }) {
         </main>
       ) : !simState ? (
         <main>
-          <div className="xp-progress-card">
-            <div className="xp-progress-top">
-              <span><strong>Rang : {levelInfo.rank}</strong> · {levelInfo.label}</span>
-              <span className="muted">
-                {levelInfo.next ? `Prochain palier : ${levelInfo.next.minXp} XP` : 'Niveau maximum atteint'}
-              </span>
-            </div>
-            <div className="xp-bar">
-              <div
-                className="xp-bar-fill"
-                style={{
-                  width: levelInfo.next
-                    ? `${Math.min(100, ((xp - levelInfo.minXp) / (levelInfo.next.minXp - levelInfo.minXp)) * 100)}%`
-                    : '100%'
-                }}
-              />
-            </div>
-          </div>
+          <LevelRing info={levelInfo} xp={xp} lang={lang} />
 
           <nav className="main-menu" aria-label="Menu principal">
             <button className={activeTab === 'simulations' ? 'active' : ''} onClick={() => setActiveTab('simulations')}>Simulations</button>
-            <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>Spéciaux (12)</button>
             <button className={activeTab === 'carnet' ? 'active' : ''} onClick={() => setActiveTab('carnet')}>Carnet de crise</button>
             <button className={activeTab === 'jeux' ? 'active' : ''} onClick={() => setActiveTab('jeux')}>Mini-jeux</button>
             <button className={activeTab === 'bug' ? 'active' : ''} onClick={() => setActiveTab('bug')}>{lang === 'en' ? 'Report a bug' : 'Signaler un bug'}</button>
@@ -475,11 +458,17 @@ export default function App({ lang = 'fr' }) {
 
           {activeTab === 'simulations' && (
             <section className="catalog">
-              {standardFiltered.map((sc) => {
+              {[...standardFiltered, ...specialFiltered]
+                .sort((a, b) => (a.levelRequired || 1) - (b.levelRequired || 1))
+                .map((sc, index, list) => {
                 const locked = !unlockAll && xp < (sc.minXp || 0);
+                const level = sc.levelRequired || 1;
+                const newLevel = index === 0 || (list[index - 1].levelRequired || 1) !== level;
                 return (
-                  <article key={sc.id} className={`card ${locked ? 'locked-card' : ''}`}>
-                    <div className="card-meta"><span className="tag">{sc.difficulty}</span><span className="xp-tag">+{sc.xp} XP</span></div>
+                  <React.Fragment key={sc.id}>
+                  {newLevel && <h2 className="level-heading">{lang === 'en' ? 'Level' : 'Niveau'} {level}</h2>}
+                  <article className={`card ${locked ? 'locked-card' : ''}`}>
+                    <div className="card-meta"><span className="tag">{sc.category === 'special' ? (lang === 'en' ? 'Special' : 'Spécial') : sc.difficulty}</span><span className="xp-tag">+{sc.xp} XP</span></div>
                     <h2>{sc.title}</h2>
                     <p>{locked ? `Débloqué à ${sc.minXp} XP.` : `Enfant : ${child.name} (${child.weightKg} kg)`}</p>
                     {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
@@ -492,27 +481,13 @@ export default function App({ lang = 'fr' }) {
                       )}
                     </div>
                   </article>
+                  </React.Fragment>
                 );
               })}
             </section>
           )}
 
-          {activeTab === 'special' && (
-            <section className="catalog">
-              {specialFiltered.map((sc) => (
-                <article key={sc.id} className="card special-card">
-                  <div className="card-meta"><span className="tag special-tag">Spécial</span><span className="xp-tag">+{sc.xp} XP</span></div>
-                  <h2>{sc.title}</h2>
-                  <p className="special-desc">{sc.description}</p>
-                  {getLock(sc.id).remainingMs > 0 && <p><strong>Bloqué après 3 essais : {formatTime(getLock(sc.id).remainingMs)}</strong></p>}
-                  <div className="card-btn-group">
-                    <button className="primary-btn" onClick={() => startScenario(sc, false)}>Lancer</button>
-                    <button className="guide-launch-btn" onClick={() => startScenario(sc, true)}>Mode guidé</button>
-                  </div>
-                </article>
-              ))}
-            </section>
-          )}
+          
         </main>
       ) : (
         <main className="sim-layout">
