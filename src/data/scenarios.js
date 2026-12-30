@@ -1,3 +1,4 @@
+import { scenarios113 } from './scenarios113.js';
 import { scenarios112 } from './scenarios112.js';
 export const LEVEL_THRESHOLDS = [
   { level: 1, minXp: 0, rank: 'Observateur débutant', label: 'Niveau 1 — Découverte (Absence)' },
@@ -1186,7 +1187,7 @@ const NEW_19 = [
   ['sport-endurance', 'focale-lvl2', 'Malaise après l’entraînement', 'Au gymnase, {name} ({ageLabel}) a des gestes automatiques et reste confus. Que fais-tu ?'],
   ['protocole-omega-99', 'tc-famille-lvl3', 'Protocole Oméga : crise prolongée', 'En zone isolée, la crise de {name} ({ageLabel}) commence et risque de durer. Que fais-tu ?']
 ,
-  // --- Nouveaux scénarios Épi'Sim 1.12 ---
+  // --- Nouveaux scénarios Épi'Sim ---
   {
     id: 'v110-cinema-obscurite',
     title: 'Crise dans une salle de cinéma',
@@ -1328,8 +1329,8 @@ const PIEGES = [
   { fr: 'Attendre sans surveiller ni noter l’heure', en: 'Wait without monitoring or noting the time' },
   { fr: 'Donner à boire tout de suite', en: 'Give a drink right away' }
 ];
-const NIVEAUX = [4, 8, 11];
-scenarios112.forEach((sc, n) => {
+const NIVEAUX = [4, 8, 11, 3, 6, 13];
+[...scenarios112, ...scenarios113].forEach((sc, n) => {
   const nodes = {
     end_ok: { terminal: true, summary: { fr: 'Scénario réussi.', en: 'Scenario completed.' } },
     end_warn: { terminal: true, summary: { fr: 'À revoir : sécurité, chronomètre et alerte.', en: 'Review: safety, timing and alert.' } }

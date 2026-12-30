@@ -27,6 +27,8 @@ import { CrisisLogTab, GamesTab } from './components/Extras19.jsx';
 import TreatmentWaitPanel from './components/TreatmentWaitPanel.jsx';
 import { formatSimTime24 } from './engine/simClock.js';
 import { localize } from './data/scenarios.js';
+import BugReport from './components/BugReport.jsx';
+import { translateUI } from './uiEnglish.js';
 import SymptomCheck from './components/SymptomCheck.jsx';
 
 function defaultBirthDateForYears(n) {
@@ -168,6 +170,7 @@ export default function App({ lang = 'fr' }) {
   const [xp, setXp] = useState(() => Number(localStorage.getItem('episim_xp') || 0));
   const recordedRunRef = useRef(false);
   const [speed, setSpeed] = useState(1);
+  useEffect(() => translateUI(lang), [lang]);
   const [simMinutes, setSimMinutes] = useState(870);
   const [, setClock] = useState(0);
   useEffect(() => {
@@ -353,7 +356,7 @@ export default function App({ lang = 'fr' }) {
       <div className="app">
         <header className="header">
           <div>
-            <h1><Logo />Épi'Sim <span className="badge">1.12</span></h1>
+            <h1><Logo />Épi'Sim</h1>
             <p className="subtitle">Étape 1 : création de l’enfant fictif avant de démarrer</p>
           </div>
         </header>
@@ -378,7 +381,7 @@ export default function App({ lang = 'fr' }) {
     <div className="app">
       <header className="header">
         <div>
-          <h1><Logo />Épi'Sim <span className="badge">1.12</span></h1>
+          <h1><Logo />Épi'Sim</h1>
           <p className="subtitle">Symptômes multi-choix (+5 XP) · Rangs évolutifs · 10 scénarios N5–N14 · Pièges · Stats · Courbes</p>
         </div>
         <div className="xp-pill">{levelInfo.rank} · Niv. {levelInfo.level} · {xp} XP</div>
@@ -419,6 +422,7 @@ export default function App({ lang = 'fr' }) {
             <button className={activeTab === 'special' ? 'active' : ''} onClick={() => setActiveTab('special')}>Spéciaux (12)</button>
             <button className={activeTab === 'carnet' ? 'active' : ''} onClick={() => setActiveTab('carnet')}>Carnet de crise</button>
             <button className={activeTab === 'jeux' ? 'active' : ''} onClick={() => setActiveTab('jeux')}>Mini-jeux</button>
+            <button className={activeTab === 'bug' ? 'active' : ''} onClick={() => setActiveTab('bug')}>{lang === 'en' ? 'Report a bug' : 'Signaler un bug'}</button>
             <button className={activeTab === 'quiz' ? 'active' : ''} onClick={() => setActiveTab('quiz')}>Quiz & Pièges</button>
             <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>Statistiques</button>
             <button className={activeTab === 'guides' ? 'active' : ''} onClick={() => setActiveTab('guides')}>Normes, RCP & PLS</button>
@@ -453,6 +457,7 @@ export default function App({ lang = 'fr' }) {
             <ChildBuilder child={child} savedChildren={savedChildren} activeChildId={activeChildId} onSelectChild={setActiveChildId} onChange={updateActiveChild} onSaveNew={saveNewChild} onDeleteChild={deleteChild} />
           )}
           {activeTab === 'quiz' && <V10Quiz />}
+          {activeTab === 'bug' && <BugReport lang={lang} />}
           {activeTab === 'carnet' && <CrisisLogTab />}
           {activeTab === 'jeux' && <GamesTab />}
           {activeTab === 'traitements' && <Treatments />}

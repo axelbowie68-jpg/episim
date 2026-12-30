@@ -1,8 +1,8 @@
-// src/i18n.js - Epi'Sim 1.12 (FR / EN)
+// src/i18n.js - Epi'Sim (FR / EN)
 
 export const translations = {
   fr: {
-    appTitle: "Épi'Sim 1.12",
+    appTitle: "Épi'Sim",
     langToggle: "EN",
     simClockLabel: "Heure simulée (24h)",
     treatmentTitle: "Administration du traitement",
@@ -20,7 +20,7 @@ export const translations = {
     spo2: "SpO2"
   },
   en: {
-    appTitle: "Epi'Sim 1.12",
+    appTitle: "Epi'Sim",
     langToggle: "FR",
     simClockLabel: "Simulated time (24h)",
     treatmentTitle: "Treatment Administration",

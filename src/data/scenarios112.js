@@ -1,4 +1,4 @@
-// src/data/scenarios112.js - 3 nouveaux scénarios bilingues (FR / EN) pour Épi'Sim 1.12
+// src/data/scenarios112.js - 3 nouveaux scénarios bilingues (FR / EN) pour Épi'Sim
 
 export const scenarios112 = [
   {
