@@ -182,3 +182,13 @@ button { border-radius: 999px; }
 .level-card { display: flex; align-items: center; gap: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; margin-bottom: 18px; }
 .level-card h2, .level-card p { margin: 2px 0; }
 .level-heading { grid-column: 1 / -1; margin: 14px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+
+/* Boutons 2027.15 */
+button.primary-btn, button.secondary-btn, button.ghost-btn, button.guide-launch-btn, .tabs button {
+  min-height: 44px; border-radius: 14px; font-weight: 700; border: 1px solid var(--border); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+button.primary-btn { background: linear-gradient(135deg, #5eead4, #38bdf8); color: #06283d; border: 0; }
+button:hover:not(:disabled) { filter: brightness(1.1); }
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+button:disabled { opacity: 0.5; box-shadow: none; }
